@@ -1,25 +1,36 @@
 import { NavLink, Outlet } from 'react-router'
-import { isSupabaseConfigured } from '../lib/supabase'
-
-const NAV = [
-  { to: '/kasir', label: 'Kasir' },
-  { to: '/antrean', label: 'Antrean' },
-  { to: '/dashboard', label: 'Dashboard' },
-  { to: '/master', label: 'Master' },
-]
+import { useAuth } from '../features/auth/auth-context'
+import { navForRole, ROLE_LABEL } from '../features/auth/roles'
 
 export function AppLayout() {
+  const { profile, signOut } = useAuth()
+  if (!profile) return null
+
   return (
     <div className="flex h-full flex-col bg-slate-50 text-slate-900">
-      <header className="flex items-center gap-4 bg-brand px-4 py-3 text-white">
-        <span className="font-semibold">Laundry POS</span>
-        <nav className="flex gap-1 overflow-x-auto text-sm">
-          {NAV.map((item) => (
+      <header className="bg-brand text-white">
+        <div className="flex items-center justify-between gap-3 px-4 pt-3">
+          <div className="min-w-0">
+            <p className="truncate font-semibold">{profile.store.name}</p>
+            <p className="truncate text-xs text-white/75">
+              {profile.fullName} · {ROLE_LABEL[profile.role]}
+            </p>
+          </div>
+          <button
+            type="button"
+            onClick={() => void signOut()}
+            className="shrink-0 rounded-lg border border-white/30 px-3 py-1.5 text-sm hover:bg-white/10"
+          >
+            Keluar
+          </button>
+        </div>
+        <nav className="flex gap-1 overflow-x-auto px-3 py-2 text-sm">
+          {navForRole(profile.role).map((item) => (
             <NavLink
-              key={item.to}
-              to={item.to}
+              key={item.path}
+              to={item.path}
               className={({ isActive }) =>
-                `rounded px-3 py-1.5 ${isActive ? 'bg-white/20 font-medium' : 'hover:bg-white/10'}`
+                `rounded-lg px-3 py-1.5 whitespace-nowrap ${isActive ? 'bg-white/20 font-medium' : 'hover:bg-white/10'}`
               }
             >
               {item.label}
@@ -27,11 +38,6 @@ export function AppLayout() {
           ))}
         </nav>
       </header>
-      {!isSupabaseConfigured && (
-        <div className="bg-amber-100 px-4 py-2 text-sm text-amber-900">
-          Supabase belum dikonfigurasi. Salin <code>.env.example</code> ke <code>.env.local</code>.
-        </div>
-      )}
       <main className="flex-1 overflow-auto p-4">
         <Outlet />
       </main>

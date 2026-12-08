@@ -1,5 +1,7 @@
 import { createBrowserRouter, Navigate } from 'react-router'
 import { AppLayout } from '../components/AppLayout'
+import { HomeRedirect, RequireAuth, RequireRole } from '../features/auth/guards'
+import { rolesFor } from '../features/auth/roles'
 import LoginPage from '../features/auth/LoginPage'
 import KasirPage from '../features/kasir/KasirPage'
 import AntreanPage from '../features/antrean/AntreanPage'
@@ -11,13 +13,45 @@ export const router = createBrowserRouter([
   { path: '/login', element: <LoginPage /> },
   { path: '/s/:token', element: <PublicStatusPage /> },
   {
-    element: <AppLayout />,
+    element: (
+      <RequireAuth>
+        <AppLayout />
+      </RequireAuth>
+    ),
     children: [
-      { index: true, element: <Navigate to="/kasir" replace /> },
-      { path: '/kasir', element: <KasirPage /> },
-      { path: '/antrean', element: <AntreanPage /> },
-      { path: '/dashboard', element: <DashboardPage /> },
-      { path: '/master', element: <MasterPage /> },
+      { index: true, element: <HomeRedirect /> },
+      {
+        path: '/kasir',
+        element: (
+          <RequireRole roles={rolesFor('/kasir')}>
+            <KasirPage />
+          </RequireRole>
+        ),
+      },
+      {
+        path: '/antrean',
+        element: (
+          <RequireRole roles={rolesFor('/antrean')}>
+            <AntreanPage />
+          </RequireRole>
+        ),
+      },
+      {
+        path: '/dashboard',
+        element: (
+          <RequireRole roles={rolesFor('/dashboard')}>
+            <DashboardPage />
+          </RequireRole>
+        ),
+      },
+      {
+        path: '/master',
+        element: (
+          <RequireRole roles={rolesFor('/master')}>
+            <MasterPage />
+          </RequireRole>
+        ),
+      },
     ],
   },
   { path: '*', element: <Navigate to="/" replace /> },
