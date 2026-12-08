@@ -3,7 +3,7 @@ begin;
 create extension if not exists pgtap with schema extensions;
 set search_path = public, extensions;
 
-select plan(27);
+select plan(30);
 
 -- Helper: login sebagai user tertentu (atau anon jika null)
 create schema tests;
@@ -31,6 +31,14 @@ create or replace function tests.items_basic() returns jsonb language sql as $$
 $$;
 
 grant execute on all functions in schema tests to anon, authenticated;
+
+-- ========== GRANT (harus sama dengan production) ==========
+select table_privs_are('public', 'profiles', 'authenticated', array['SELECT', 'UPDATE'],
+  'authenticated: profiles hanya SELECT, UPDATE');
+select table_privs_are('public', 'order_counters', 'authenticated', array[]::text[],
+  'authenticated: order_counters tanpa akses langsung');
+select table_privs_are('public', 'customers', 'anon', array[]::text[],
+  'anon: tanpa akses tabel');
 
 -- ========== Trigger profil ==========
 select is((select count(*)::int from public.profiles), 3, 'seed: trigger auth.users membuat 3 profil');
