@@ -1,7 +1,7 @@
 # Laundry POS — Sepatu & Tas
 
 PWA kasir & pencatatan laundry sepatu/tas.
-Stack: **Vite + React + TypeScript · Tailwind v4 · React Router · TanStack Query · Supabase · Cloudflare Pages (+ R2)**.
+Stack: **Vite + React + TypeScript · Tailwind v4 · React Router · TanStack Query · Supabase · Cloudflare Workers static assets (+ R2)**.
 
 Rancangan, arsitektur & checklist: `~/Documents/MD/aplikasi-pos-laundry-shoes-and-bag/`.
 
@@ -43,10 +43,14 @@ src/
   features/     per fitur: auth, kasir, antrean, dashboard, master, status (publik)
   lib/          util (supabase client, phone, dll.)
 supabase/       config + migrations + seed
-public/_redirects   SPA fallback untuk Cloudflare Pages
+wrangler.jsonc      konfigurasi deploy Cloudflare (SPA fallback)
 ```
 
-## Deploy (Cloudflare Pages)
+## Deploy (Cloudflare Workers — static assets)
 
-Build command `pnpm build`, output `dist`, env `VITE_SUPABASE_URL` & `VITE_SUPABASE_ANON_KEY`.
-⚠️ Jangan pernah menaruh **service_role key** di env frontend.
+Terhubung lewat Git (Workers & Pages → Workers Builds). Push ke `main` = deploy otomatis.
+
+- Build command: `pnpm build` · Deploy command: `npx wrangler deploy` (membaca `wrangler.jsonc`)
+- SPA fallback diatur di `wrangler.jsonc` (`not_found_handling: single-page-application`), **bukan** `_redirects`.
+- Env `VITE_SUPABASE_URL` & `VITE_SUPABASE_ANON_KEY` diisi sebagai **Build variables** (Settings → Build), karena di-embed saat build.
+- ⚠️ Jangan pernah menaruh **service_role key** di env frontend.
