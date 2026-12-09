@@ -1,7 +1,7 @@
 // State form order (tanpa React) supaya validasi & payload RPC bisa dites.
 import type { Customer } from '../../api/customers'
 import type { NewOrder, PaymentMethod } from '../../api/orders'
-import type { Service } from '../../api/services'
+import type { Service, ServiceCategory } from '../../api/services'
 import { parseAmount } from '../../lib/format'
 import { quoteOrder, type OrderQuote } from '../../lib/pricing'
 
@@ -9,6 +9,16 @@ export { parseAmount }
 
 /** Saran isian 'Jenis barang' (bebas ketik). */
 export const ITEM_TYPES = ['Sneakers', 'Sepatu Kulit', 'Sepatu Kanvas', 'Boots', 'Sandal', 'Tas Ransel', 'Tas Kulit', 'Tas Selempang', 'Tas Kanvas', 'Topi']
+
+/** Tebak kategori layanan dari jenis barang, untuk tab default di pilihan layanan. */
+export function guessCategory(itemType: string): ServiceCategory {
+  if (/\b(tas|bag|ransel|backpack|dompet|koper|pouch|tote|totebag)\b/i.test(itemType)) return 'bag'
+  if (/\b(topi|cap|hat|helm)\b/i.test(itemType)) return 'other'
+  return 'shoe'
+}
+
+/** Nama huruf barang: 0 → A, 1 → B, … */
+export const itemLetter = (index: number) => String.fromCharCode(65 + index)
 
 export interface DraftItem {
   key: string
@@ -104,4 +114,13 @@ export function toNewOrder(draft: OrderDraft): NewOrder {
     })),
     payment: pay > 0 ? { method: draft.payMethod, amount: pay } : null,
   }
+}
+
+/** Indeks barang pertama yang punya error (untuk dibuka otomatis saat simpan gagal). */
+export function firstItemWithError(errors: DraftErrors): number | null {
+  const indexes = Object.keys(errors)
+    .map((k) => /^items\.(\d+)\./.exec(k)?.[1])
+    .filter((x): x is string => x !== undefined)
+    .map(Number)
+  return indexes.length ? Math.min(...indexes) : null
 }

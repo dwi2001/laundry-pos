@@ -38,7 +38,8 @@ export function AppLayout() {
           ))}
         </nav>
       </header>
-      <main className="flex-1 overflow-auto p-4">
+      {/* relative: elemen absolute (mis. sr-only) tetap di dalam area scroll ini, tidak memanjangkan dokumen */}
+      <main className="relative flex-1 overflow-auto p-4">
         <Outlet />
       </main>
     </div>

@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import type { Customer } from '../../api/customers'
 import type { Service } from '../../api/services'
-import { emptyDraft, parseAmount, quoteDraft, toNewOrder, validateDraft, type OrderDraft } from './orderDraft'
+import { emptyDraft, firstItemWithError, guessCategory, parseAmount, quoteDraft, toNewOrder, validateDraft, type OrderDraft } from './orderDraft'
 
 const svc = (id: string, price: number, days: number) =>
   ({ id, price, estimated_days: days, is_active: true }) as Service
@@ -55,5 +55,19 @@ describe('orderDraft', () => {
 
   it('tanpa bayar → payment null', () => {
     expect(toNewOrder(filled()).payment).toBeNull()
+  })
+
+  it('tebak kategori dari jenis barang', () => {
+    expect(guessCategory('Tas Ransel')).toBe('bag')
+    expect(guessCategory('backpack eiger')).toBe('bag')
+    expect(guessCategory('Topi')).toBe('other')
+    expect(guessCategory('Sneakers')).toBe('shoe')
+    expect(guessCategory('')).toBe('shoe')
+    expect(guessCategory('Sepatu Tasman')).toBe('shoe') // "tas" harus kata utuh
+  })
+
+  it('barang pertama yang error', () => {
+    expect(firstItemWithError({ customer: 'x', 'items.2.services': 'x', 'items.1.item_type': 'x' })).toBe(1)
+    expect(firstItemWithError({ discount: 'x' })).toBeNull()
   })
 })

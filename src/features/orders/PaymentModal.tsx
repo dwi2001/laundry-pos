@@ -84,7 +84,7 @@ export function PaymentModal({ mode, order, onClose, onSaved }: Props) {
               {(Object.keys(METHOD_LABEL) as PaymentMethod[]).map((m) => (
                 <label
                   key={m}
-                  className={`flex-1 cursor-pointer rounded-lg border px-3 py-2.5 text-center text-sm font-medium ${
+                  className={`relative flex-1 cursor-pointer rounded-lg border px-3 py-2.5 text-center text-sm font-medium ${
                     method === m ? 'border-brand bg-brand/10 text-brand' : 'border-slate-300 text-slate-700'
                   }`}
                 >
