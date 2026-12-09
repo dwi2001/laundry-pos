@@ -5,17 +5,7 @@ import { Button } from '../../../components/ui/Button'
 import { Modal } from '../../../components/ui/Modal'
 import { SegmentedTabs } from '../../../components/ui/SegmentedTabs'
 import { encodeEscPos, PAPER_COLS, PAPER_LABEL, rulerTest, type PaperSize } from '../../../lib/escpos'
-import {
-  isAndroid,
-  isBluetoothSupported,
-  loadPaperSize,
-  loadPrintMethod,
-  PrinterError,
-  printViaBluetooth,
-  printViaRawBT,
-  savePaperSize,
-  savePrintMethod,
-} from '../../../lib/printer'
+import { isBluetoothSupported, loadPaperSize, PrinterError, printViaBluetooth, savePaperSize } from '../../../lib/printer'
 import { buildItemTags, buildThermalReceipt } from './thermal'
 import { ThermalPreview } from './ThermalPreview'
 
@@ -35,8 +25,6 @@ export function PrintModal({ doc, detail, store, onDocChange, onClose }: Props) 
   const [paper, setPaper] = useState<PaperSize>(loadPaperSize)
   const cols = PAPER_COLS[paper]
   const bluetooth = isBluetoothSupported()
-  const android = isAndroid()
-  const preferRawBT = loadPrintMethod() === 'rawbt' || !bluetooth
 
   const lines = useMemo(
     () => (doc === 'tag' ? buildItemTags(detail, store, cols) : buildThermalReceipt(detail, store, window.location.origin, cols)),
@@ -53,18 +41,12 @@ export function PrintModal({ doc, detail, store, onDocChange, onClose }: Props) 
     setStatus(null)
     try {
       const message = await printViaBluetooth(encodeEscPos(doc))
-      savePrintMethod('bluetooth')
       setStatus({ ok: true, message })
     } catch (err) {
       setStatus({ ok: false, message: err instanceof PrinterError ? err.message : 'Gagal mencetak. Coba lagi.' })
     } finally {
       setPrinting(false)
     }
-  }
-
-  const printRawBT = () => {
-    savePrintMethod('rawbt')
-    printViaRawBT(encodeEscPos(lines))
   }
 
   const tagCount = detail.items.filter((i) => i.status !== 'cancelled').length
@@ -106,18 +88,11 @@ export function PrintModal({ doc, detail, store, onDocChange, onClose }: Props) 
 
         {status && (status.ok ? <p className="text-sm font-medium text-emerald-700">✓ {status.message}</p> : <Alert>{status.message}</Alert>)}
 
-        <div className="grid gap-2">
-          {bluetooth && (
-            <Button variant={preferRawBT ? 'secondary' : 'primary'} disabled={printing} onClick={() => void printBluetooth()}>
-              {printing ? 'Mengirim ke printer…' : 'Cetak via Bluetooth'}
-            </Button>
-          )}
-          {android && (
-            <Button variant={preferRawBT ? 'primary' : 'secondary'} onClick={printRawBT}>
-              Cetak via aplikasi RawBT
-            </Button>
-          )}
-        </div>
+        {bluetooth && (
+          <Button className="w-full" disabled={printing} onClick={() => void printBluetooth()}>
+            {printing ? 'Mengirim ke printer…' : 'Cetak via Bluetooth'}
+          </Button>
+        )}
         {bluetooth && (
           <p className="text-xs text-slate-500">
             Hasil cetak tidak selebar kertas?{' '}
@@ -127,15 +102,9 @@ export function PrintModal({ doc, detail, store, onDocChange, onClose }: Props) 
             , lalu pilih jumlah karakter sesuai angka terakhir di baris pertama.
           </p>
         )}
-        {!bluetooth && !android && (
+        {!bluetooth && (
           <p className="text-xs text-slate-500">
             Browser ini tidak bisa mengakses printer Bluetooth. Buka aplikasi ini di <b>Chrome Android</b> atau Chrome di laptop.
-          </p>
-        )}
-        {android && (
-          <p className="text-xs text-slate-500">
-            Printer tidak muncul di daftar Bluetooth? Pakai <b>RawBT</b> (gratis di Play Store), sambungkan printer sekali di
-            aplikasinya.
           </p>
         )}
       </div>

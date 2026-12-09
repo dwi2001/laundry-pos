@@ -1,7 +1,5 @@
+// Kirim byte ESC/POS ke printer thermal lewat Web Bluetooth (Chrome Android/desktop, printer BLE).
 import type { PaperSize } from './escpos'
-
-// Kirim byte ESC/POS ke printer thermal: Web Bluetooth (Chrome Android/desktop, printer BLE)
-// atau aplikasi RawBT di Android (untuk printer Bluetooth klasik yang tidak didukung browser).
 
 /** Service BLE yang umum dipakai printer thermal 58mm murah. */
 const PRINTER_SERVICES = [
@@ -13,12 +11,9 @@ const PRINTER_SERVICES = [
 ]
 const CHUNK = 100
 
-export type PrintMethod = 'bluetooth' | 'rawbt'
-
 export class PrinterError extends Error {}
 
 export const isBluetoothSupported = (): boolean => typeof navigator !== 'undefined' && 'bluetooth' in navigator
-export const isAndroid = (): boolean => /android/i.test(navigator.userAgent)
 
 let device: BluetoothDevice | null = null
 let writer: BluetoothRemoteGATTCharacteristic | null = null
@@ -53,7 +48,7 @@ async function connect(): Promise<BluetoothRemoteGATTCharacteristic> {
   }
   if (!writer) {
     device = null
-    throw new PrinterError('Printer ini tidak bisa dipakai lewat browser. Coba cetak via RawBT.')
+    throw new PrinterError('Printer ini tidak bisa dipakai lewat browser (bukan printer Bluetooth BLE).')
   }
   return writer
 }
@@ -79,16 +74,7 @@ export function forgetPrinter(): void {
   writer = null
 }
 
-/** Buka aplikasi RawBT (Android) dengan data cetak; kalau belum terpasang, Android membuka Play Store. */
-export function printViaRawBT(bytes: Uint8Array): void {
-  let binary = ''
-  for (const b of bytes) binary += String.fromCharCode(b)
-  window.location.href = `intent:base64,${btoa(binary)}#Intent;scheme=rawbt;package=ru.a402d.rawbtprinter;end;`
-}
 
-const METHOD_KEY = 'print-method'
-export const loadPrintMethod = (): PrintMethod | null => localStorage.getItem(METHOD_KEY) as PrintMethod | null
-export const savePrintMethod = (m: PrintMethod) => localStorage.setItem(METHOD_KEY, m)
 
 /** Lebar kertas disimpan per perangkat (tiap HP bisa tersambung ke printer berbeda). */
 const PAPER_KEY = 'print-paper'
