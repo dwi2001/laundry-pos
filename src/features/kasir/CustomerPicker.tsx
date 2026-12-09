@@ -3,9 +3,11 @@ import { keepPreviousData, useMutation, useQuery, useQueryClient } from '@tansta
 import { createCustomer, searchCustomers, type Customer, type CustomerInput } from '../../api/customers'
 import { Button } from '../../components/ui/Button'
 import { Modal } from '../../components/ui/Modal'
+import { ResultModal, type ResultState } from '../../components/ui/ResultModal'
 import { inputClass } from '../../components/ui/styles'
 import { formatPhone } from '../../lib/format'
 import { CustomerForm } from '../master/CustomerForm'
+import { customerFailed, customerSaved } from '../master/customerResult'
 
 interface Props {
   value: Customer | null
@@ -18,6 +20,7 @@ export function CustomerPicker({ value, onChange, error }: Props) {
   const [term, setTerm] = useState('')
   const deferredTerm = useDeferredValue(term.trim())
   const [adding, setAdding] = useState(false)
+  const [result, setResult] = useState<ResultState | null>(null)
 
   const { data, isFetching } = useQuery({
     queryKey: ['customers', deferredTerm, 'picker'],
@@ -33,11 +36,18 @@ export function CustomerPicker({ value, onChange, error }: Props) {
       setAdding(false)
       setTerm('')
       onChange(customer)
+      setResult(customerSaved(customer, 'create'))
     },
+    onError: (err) => setResult(customerFailed(err, 'create')),
   })
+
+  // Posisi sama di kedua cabang (indeks 0 fragment) agar tidak dipasang ulang saat pelanggan terpilih.
+  const resultModal = <ResultModal result={result} onClose={() => setResult(null)} />
 
   if (value) {
     return (
+      <>
+      {resultModal}
       <div className="flex items-center gap-3 rounded-xl border border-brand/30 bg-brand/5 px-4 py-3">
         <div className="min-w-0 flex-1">
           <p className="truncate font-medium">{value.name}</p>
@@ -47,12 +57,15 @@ export function CustomerPicker({ value, onChange, error }: Props) {
           Ganti
         </Button>
       </div>
+      </>
     )
   }
 
   const showResults = deferredTerm.length >= 2 && data
 
   return (
+    <>
+    {resultModal}
     <div>
       <div className="flex gap-2">
         <input
@@ -101,11 +114,12 @@ export function CustomerPicker({ value, onChange, error }: Props) {
       <Modal open={adding} title="Tambah pelanggan" onClose={() => { setAdding(false); create.reset() }}>
         <CustomerForm
           submitting={create.isPending}
-          error={create.error?.message ?? null}
+          error={null}
           onSubmit={(input) => create.mutate(input)}
           onCancel={() => { setAdding(false); create.reset() }}
         />
       </Modal>
     </div>
+    </>
   )
 }

@@ -4,15 +4,19 @@ import { createCustomer, searchCustomers, updateCustomer, type Customer, type Cu
 import { Alert } from '../../components/ui/Alert'
 import { Button } from '../../components/ui/Button'
 import { Modal } from '../../components/ui/Modal'
+import { ResultModal, type ResultState } from '../../components/ui/ResultModal'
 import { inputClass } from '../../components/ui/styles'
 import { formatPhone, waLink } from '../../lib/format'
 import { CustomerForm } from './CustomerForm'
+import { customerFailed, customerSaved } from './customerResult'
 
 export function CustomersTab() {
   const queryClient = useQueryClient()
   const [term, setTerm] = useState('')
   const deferredTerm = useDeferredValue(term.trim())
   const [editing, setEditing] = useState<Customer | 'new' | null>(null)
+  const [result, setResult] = useState<ResultState | null>(null)
+  const mode = editing === 'new' ? 'create' : 'update'
 
   const { data, isPending, isFetching, error } = useQuery({
     queryKey: ['customers', deferredTerm],
@@ -23,10 +27,13 @@ export function CustomersTab() {
   const save = useMutation({
     mutationFn: (input: CustomerInput) =>
       editing && editing !== 'new' ? updateCustomer(editing.id, input) : createCustomer(input),
-    onSuccess: () => {
+    onSuccess: (customer) => {
       void queryClient.invalidateQueries({ queryKey: ['customers'] })
       setEditing(null)
+      setResult(customerSaved(customer, mode))
     },
+    // Form tetap terbuka di belakang modal gagal, isian tidak hilang.
+    onError: (err) => setResult(customerFailed(err, mode)),
   })
 
   const close = () => {
@@ -93,11 +100,12 @@ export function CustomersTab() {
           key={editing === 'new' ? 'new' : editing?.id}
           initial={editing && editing !== 'new' ? editing : undefined}
           submitting={save.isPending}
-          error={save.error?.message ?? null}
+          error={null}
           onSubmit={(input) => save.mutate(input)}
           onCancel={close}
         />
       </Modal>
+      <ResultModal result={result} onClose={() => setResult(null)} />
     </section>
   )
 }
