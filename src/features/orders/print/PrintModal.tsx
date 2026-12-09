@@ -4,14 +4,16 @@ import { Alert } from '../../../components/ui/Alert'
 import { Button } from '../../../components/ui/Button'
 import { Modal } from '../../../components/ui/Modal'
 import { SegmentedTabs } from '../../../components/ui/SegmentedTabs'
-import { encodeEscPos } from '../../../lib/escpos'
+import { encodeEscPos, PAPER_COLS, type PaperSize } from '../../../lib/escpos'
 import {
   isAndroid,
   isBluetoothSupported,
+  loadPaperSize,
   loadPrintMethod,
   PrinterError,
   printViaBluetooth,
   printViaRawBT,
+  savePaperSize,
   savePrintMethod,
 } from '../../../lib/printer'
 import { buildItemTags, buildThermalReceipt } from './thermal'
@@ -30,13 +32,15 @@ interface Props {
 export function PrintModal({ doc, detail, store, onDocChange, onClose }: Props) {
   const [status, setStatus] = useState<{ ok: boolean; message: string } | null>(null)
   const [printing, setPrinting] = useState(false)
+  const [paper, setPaper] = useState<PaperSize>(loadPaperSize)
+  const cols = PAPER_COLS[paper]
   const bluetooth = isBluetoothSupported()
   const android = isAndroid()
   const preferRawBT = loadPrintMethod() === 'rawbt' || !bluetooth
 
   const lines = useMemo(
-    () => (doc === 'tag' ? buildItemTags(detail, store) : buildThermalReceipt(detail, store, window.location.origin)),
-    [doc, detail, store],
+    () => (doc === 'tag' ? buildItemTags(detail, store, cols) : buildThermalReceipt(detail, store, window.location.origin, cols)),
+    [doc, detail, store, cols],
   )
 
   const close = () => {
@@ -80,7 +84,22 @@ export function PrintModal({ doc, detail, store, onDocChange, onClose }: Props) 
             onDocChange(d)
           }}
         />
-        <ThermalPreview lines={lines} />
+        <ThermalPreview lines={lines} cols={cols} />
+        <label className="flex items-center justify-between gap-3 text-sm">
+          <span className="text-slate-600">Lebar kertas printer</span>
+          <select
+            value={paper}
+            onChange={(e) => {
+              const size = e.target.value as PaperSize
+              setPaper(size)
+              savePaperSize(size)
+            }}
+            className="rounded-lg border border-slate-300 bg-white px-2 py-1.5"
+          >
+            <option value="58">58 mm</option>
+            <option value="80">80 mm</option>
+          </select>
+        </label>
 
         {status && (status.ok ? <p className="text-sm font-medium text-emerald-700">✓ {status.message}</p> : <Alert>{status.message}</Alert>)}
 

@@ -1,6 +1,6 @@
 // Layout cetak thermal 58mm: nota pelanggan & tag per barang.
 import type { OrderDetail, StoreSettings } from '../../../api/orders'
-import { rows, rule, text, type PrintLine } from '../../../lib/escpos'
+import { printDoc, type PrintLine } from '../../../lib/escpos'
 import { formatDate, formatDateTime, formatPhone, formatRupiah } from '../../../lib/format'
 import { statusUrl } from '../receipt'
 
@@ -9,17 +9,23 @@ type Store = Pick<StoreSettings, 'name' | 'phone' | 'address' | 'timezone'>
 const describeItem = (i: OrderDetail['items'][number]) =>
   [i.item_type, i.brand, i.color, i.size].filter(Boolean).join(' ')
 
-export function buildThermalReceipt({ summary: o, items, notes, createdBy }: OrderDetail, store: Store, origin: string): PrintLine[] {
+export function buildThermalReceipt(
+  { summary: o, items, notes, createdBy }: OrderDetail,
+  store: Store,
+  origin: string,
+  cols = 32,
+): PrintLine[] {
+  const { text, rows, rule } = printDoc(cols)
   const lines: PrintLine[] = [
-    ...text(store.name, { align: 'center', bold: true, big: store.name.length <= 16 }),
+    ...text(store.name, { align: 'center', bold: true, big: store.name.length <= cols / 2 }),
     ...(store.address ? text(store.address, { align: 'center' }) : []),
     ...(store.phone ? text(`WA ${formatPhone(store.phone)}`, { align: 'center' }) : []),
-    rule,
+    rule(),
     ...rows('Nota', o.order_number ?? '-', true),
     ...rows('Tanggal', formatDateTime(o.received_at, store.timezone)),
     ...rows('Pelanggan', o.customer_name ?? '-'),
     ...(createdBy ? rows('Kasir', createdBy) : []),
-    rule,
+    rule(),
   ]
 
   for (const item of items) {
@@ -33,13 +39,13 @@ export function buildThermalReceipt({ summary: o, items, notes, createdBy }: Ord
 
   const paidOff = (o.balance ?? 0) <= 0
   lines.push(
-    rule,
+    rule(),
     ...rows('Subtotal', formatRupiah(o.subtotal)),
     ...(o.discount ? rows('Diskon', `-${formatRupiah(o.discount)}`) : []),
     ...rows('TOTAL', formatRupiah(o.total), true),
     ...rows('Dibayar', formatRupiah(o.paid)),
     ...(paidOff ? text('LUNAS', { align: 'center', bold: true, big: true }) : rows('SISA', formatRupiah(o.balance), true)),
-    rule,
+    rule(),
     ...text(`Estimasi selesai: ${formatDate(o.estimated_done_on)}${o.is_express ? ' (EXPRESS)' : ''}`),
     ...(notes ? text(`Catatan: ${notes}`) : []),
   )
@@ -58,15 +64,16 @@ export function buildThermalReceipt({ summary: o, items, notes, createdBy }: Ord
 }
 
 /** Satu tag per barang (yang tidak batal), untuk ditempel/diikat ke barang. */
-export function buildItemTags({ summary: o, items }: OrderDetail, store: Pick<StoreSettings, 'timezone'>): PrintLine[] {
+export function buildItemTags({ summary: o, items }: OrderDetail, store: Pick<StoreSettings, 'timezone'>, cols = 32): PrintLine[] {
+  const { text, rows, rule } = printDoc(cols)
   return items
     .filter((i) => i.status !== 'cancelled')
     .flatMap((item): PrintLine[] => [
-      ...text(item.tag_code, { align: 'center', bold: true, big: item.tag_code.length <= 16 }),
+      ...text(item.tag_code, { align: 'center', bold: true, big: item.tag_code.length <= cols / 2 }),
       ...(o.is_express ? text('*** EXPRESS ***', { align: 'center', bold: true }) : []),
       ...text(o.customer_name ?? '-', { align: 'center', bold: true }),
       ...text(describeItem(item), { align: 'center' }),
-      rule,
+      rule(),
       ...text(item.order_item_services.map((s) => s.service_name).join(', ')),
       ...(item.initial_condition ? text(`Kondisi: ${item.initial_condition}`) : []),
       ...rows('Masuk', formatDateTime(o.received_at, store.timezone)),

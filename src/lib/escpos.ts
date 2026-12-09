@@ -1,11 +1,12 @@
-// Dokumen cetak thermal 58mm (32 kolom) + encoder ESC/POS.
+// Dokumen cetak thermal (58mm = 32 kolom, 80mm = 48 kolom) + encoder ESC/POS.
 // Dokumen yang sama dipakai untuk pratinjau di layar dan untuk byte ke printer.
 
-export const PAPER_COLS = 32
+export type PaperSize = '58' | '80'
+/** Jumlah karakter per baris (font standar 12x24) untuk tiap lebar kertas. */
+export const PAPER_COLS: Record<PaperSize, number> = { '58': 32, '80': 48 }
 
 export type PrintLine =
-  | { kind: 'text'; text: string; align?: 'left' | 'center'; bold?: boolean; /** lebar & tinggi ganda (16 kolom) */ big?: boolean }
-  | { kind: 'rule' }
+  | { kind: 'text'; text: string; align?: 'left' | 'center'; bold?: boolean; /** lebar & tinggi ganda (setengah jumlah kolom) */ big?: boolean }
   | { kind: 'qr'; data: string }
   | { kind: 'feed'; lines: number }
   | { kind: 'cut' }
@@ -25,7 +26,7 @@ export function toPrinterText(text: string): string {
 }
 
 /** Pecah teks per kata agar muat `width` kolom (kata yang terlalu panjang dipotong paksa). */
-export function wrap(text: string, width = PAPER_COLS): string[] {
+export function wrap(text: string, width: number): string[] {
   const out: string[] = []
   for (const paragraph of toPrinterText(text).split('\n')) {
     // Indentasi di awal dipertahankan, juga untuk baris lanjutan.
@@ -57,7 +58,7 @@ export function wrap(text: string, width = PAPER_COLS): string[] {
 }
 
 /** Kiri & kanan dalam satu baris; kalau tidak muat, kiri dibungkus dan kanan di baris terakhir. */
-export function row(left: string, right: string, width = PAPER_COLS): string[] {
+export function row(left: string, right: string, width: number): string[] {
   const r = toPrinterText(right)
   const lines = wrap(left, width)
   const last = lines[lines.length - 1]
@@ -98,11 +99,6 @@ export function encodeEscPos(lines: PrintLine[]): Uint8Array {
         ascii(toPrinterText(line.text))
         out.push(LF)
         break
-      case 'rule':
-        out.push(ESC, 0x61, 0, ESC, 0x45, 0, GS, 0x21, 0)
-        ascii('-'.repeat(PAPER_COLS))
-        out.push(LF)
-        break
       case 'qr':
         out.push(ESC, 0x61, 1, ...qrBytes(line.data), LF)
         break
@@ -118,9 +114,16 @@ export function encodeEscPos(lines: PrintLine[]): Uint8Array {
   return Uint8Array.from(out)
 }
 
-// ---------- Pembantu membuat dokumen ----------
-export const text = (t: string, opts: Omit<Extract<PrintLine, { kind: 'text' }>, 'kind' | 'text'> = {}): PrintLine[] =>
-  wrap(t, opts.big ? PAPER_COLS / 2 : PAPER_COLS).map((l) => ({ kind: 'text', text: l, ...opts }))
-export const rows = (left: string, right: string, bold = false): PrintLine[] =>
-  row(left, right).map((l) => ({ kind: 'text', text: l, bold }))
-export const rule: PrintLine = { kind: 'rule' }
+// ---------- Pembantu membuat dokumen (sesuai lebar kertas) ----------
+type TextOpts = Omit<Extract<PrintLine, { kind: 'text' }>, 'kind' | 'text'>
+
+export function printDoc(cols: number) {
+  return {
+    cols,
+    text: (t: string, opts: TextOpts = {}): PrintLine[] =>
+      wrap(t, opts.big ? Math.floor(cols / 2) : cols).map((l) => ({ kind: 'text', text: l, ...opts })),
+    rows: (left: string, right: string, bold = false): PrintLine[] =>
+      row(left, right, cols).map((l) => ({ kind: 'text', text: l, bold })),
+    rule: (): PrintLine => ({ kind: 'text', text: '-'.repeat(cols) }),
+  }
+}

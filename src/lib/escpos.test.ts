@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { encodeEscPos, row, toPrinterText, wrap } from './escpos'
+import { encodeEscPos, printDoc, row, toPrinterText, wrap } from './escpos'
 
 describe('toPrinterText', () => {
   it('aksen & simbol jadi ASCII', () => {
@@ -22,15 +22,24 @@ describe('wrap', () => {
 
 describe('row', () => {
   it('kanan rata kanan dalam 32 kolom', () => {
-    const [line] = row('Deep Clean', 'Rp 82.500')
+    const [line] = row('Deep Clean', 'Rp 82.500', 32)
     expect(line).toHaveLength(32)
     expect(line).toBe(`Deep Clean${' '.repeat(13)}Rp 82.500`)
   })
   it('kiri panjang → kanan tetap di baris terakhir', () => {
-    expect(row('Unyellowing Sol + Repaint Midsole Premium', 'Rp 112.500')).toEqual([
+    expect(row('Unyellowing Sol + Repaint Midsole Premium', 'Rp 112.500', 32)).toEqual([
       'Unyellowing Sol + Repaint',
       'Midsole Premium       Rp 112.500',
     ])
+  })
+})
+
+describe('printDoc', () => {
+  it('garis & rata kanan mengikuti lebar kertas 80mm', () => {
+    const doc = printDoc(48)
+    expect(doc.rule()).toEqual({ kind: 'text', text: '-'.repeat(48) })
+    expect((doc.rows('TOTAL', 'Rp 280.000')[0] as { text: string }).text).toHaveLength(48)
+    expect(doc.text('LS-261209-004-AB', { big: true })).toHaveLength(1)
   })
 })
 

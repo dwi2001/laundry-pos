@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import type { OrderDetail } from '../../../api/orders'
-import { encodeEscPos, PAPER_COLS, type PrintLine } from '../../../lib/escpos'
+import { encodeEscPos, type PrintLine } from '../../../lib/escpos'
 import { buildItemTags, buildThermalReceipt } from './thermal'
 
 const detail = {
@@ -22,15 +22,15 @@ const detail = {
 } as unknown as OrderDetail
 
 const store = { name: 'busa.in', phone: '6281234567890', address: 'Jl. Mawar 1', timezone: 'Asia/Jakarta' }
-const r = (left: string, right: string) => left + ' '.repeat(PAPER_COLS - left.length - right.length) + right
-const plain = (lines: PrintLine[]) => lines.flatMap((l) => (l.kind === 'text' ? [l.text] : l.kind === 'rule' ? ['---'] : []))
+const r = (left: string, right: string, cols = 32) => left + ' '.repeat(cols - left.length - right.length) + right
+const plain = (lines: PrintLine[]) => lines.flatMap((l) => (l.kind === 'text' ? [l.text] : []))
 
 describe('buildThermalReceipt', () => {
   const lines = buildThermalReceipt(detail, store, 'https://app.test')
   const out = plain(lines)
 
   it('semua baris muat di kertas 58mm', () => {
-    for (const l of lines) if (l.kind === 'text') expect(l.text.length).toBeLessThanOrEqual(l.big ? PAPER_COLS / 2 : PAPER_COLS)
+    for (const l of lines) if (l.kind === 'text') expect(l.text.length).toBeLessThanOrEqual(l.big ? 16 : 32)
   })
   it('rincian, total & sisa rata kanan', () => {
     expect(out).toContain('WA 0812-3456-7890')
@@ -48,6 +48,13 @@ describe('buildThermalReceipt', () => {
   it('tanpa data kasir (akun dihapus) → baris Kasir tidak dicetak', () => {
     const anon = plain(buildThermalReceipt({ ...detail, createdBy: null }, store, 'x'))
     expect(anon.some((l) => l.startsWith('Kasir'))).toBe(false)
+  })
+  it('kertas 80mm: baris memenuhi 48 kolom', () => {
+    const wide = buildThermalReceipt(detail, store, 'https://app.test', 48)
+    const out = plain(wide)
+    expect(out).toContain('-'.repeat(48))
+    expect(out).toContain(r('TOTAL', 'Rp 280.000', 48))
+    for (const l of wide) if (l.kind === 'text') expect(l.text.length).toBeLessThanOrEqual(l.big ? 24 : 48)
   })
   it('lunas dicetak besar', () => {
     const paid = buildThermalReceipt({ ...detail, summary: { ...detail.summary, balance: 0 } } as OrderDetail, store, 'x')

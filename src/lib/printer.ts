@@ -1,3 +1,5 @@
+import type { PaperSize } from './escpos'
+
 // Kirim byte ESC/POS ke printer thermal: Web Bluetooth (Chrome Android/desktop, printer BLE)
 // atau aplikasi RawBT di Android (untuk printer Bluetooth klasik yang tidak didukung browser).
 
@@ -87,3 +89,8 @@ export function printViaRawBT(bytes: Uint8Array): void {
 const METHOD_KEY = 'print-method'
 export const loadPrintMethod = (): PrintMethod | null => localStorage.getItem(METHOD_KEY) as PrintMethod | null
 export const savePrintMethod = (m: PrintMethod) => localStorage.setItem(METHOD_KEY, m)
+
+/** Lebar kertas disimpan per perangkat (tiap HP bisa tersambung ke printer berbeda). */
+const PAPER_KEY = 'print-paper'
+export const loadPaperSize = (): PaperSize => (localStorage.getItem(PAPER_KEY) === '80' ? '80' : '58')
+export const savePaperSize = (size: PaperSize) => localStorage.setItem(PAPER_KEY, size)
