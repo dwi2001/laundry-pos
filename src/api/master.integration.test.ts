@@ -5,7 +5,7 @@ import { signInWithPassword, signOut } from './auth'
 import { createCustomer, searchCustomers, updateCustomer } from './customers'
 import { createService, listServices, updateService } from './services'
 
-const run = process.env.RUN_INTEGRATION === '1'
+const run = import.meta.env.RUN_INTEGRATION === '1'
 const uniq = Date.now().toString().slice(-7)
 
 describe.skipIf(!run)('master data (Supabase lokal)', () => {
