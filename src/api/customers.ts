@@ -1,6 +1,6 @@
 import { getSupabase } from '../lib/supabase'
 import type { Tables } from '../lib/database.types'
-import { normalizePhone } from '../lib/phone'
+import { cleanSearchTerm, phoneFragment } from '../lib/search'
 import { toAppError } from './errors'
 import { callRpc, type RpcResult } from './rpc'
 
@@ -18,14 +18,11 @@ export interface CustomerInput {
  * Karakter yang punya arti khusus di sintaks `or=(…)` dibuang.
  */
 export function buildCustomerSearch(term: string): string | null {
-  const clean = term.replace(/[,()*%\\:"]/g, ' ').trim()
+  const clean = cleanSearchTerm(term)
   if (!clean) return null
   const parts = [`name.ilike."*${clean}*"`]
-  const digits = clean.replace(/\D/g, '')
-  if (digits.length >= 3) {
-    const phone = digits.startsWith('0') || digits.startsWith('62') ? normalizePhone(digits) : digits
-    parts.push(`phone.like."*${phone}*"`)
-  }
+  const phone = phoneFragment(clean)
+  if (phone) parts.push(`phone.like."*${phone}*"`)
   return parts.join(',')
 }
 

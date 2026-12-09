@@ -2,7 +2,10 @@
 import type { Customer } from '../../api/customers'
 import type { NewOrder, PaymentMethod } from '../../api/orders'
 import type { Service } from '../../api/services'
+import { parseAmount } from '../../lib/format'
 import { quoteOrder, type OrderQuote } from '../../lib/pricing'
+
+export { parseAmount }
 
 /** Saran isian 'Jenis barang' (bebas ketik). */
 export const ITEM_TYPES = ['Sneakers', 'Sepatu Kulit', 'Sepatu Kanvas', 'Boots', 'Sandal', 'Tas Ransel', 'Tas Kulit', 'Tas Selempang', 'Tas Kanvas', 'Topi']
@@ -55,12 +58,6 @@ export function emptyDraft(): OrderDraft {
   }
 }
 
-/** "50.000" / "50000" / "Rp 50.000" → 50000; kosong → 0; tidak valid → NaN */
-export function parseAmount(value: string): number {
-  const digits = value.replace(/[^\d]/g, '')
-  if (!value.trim()) return 0
-  return digits ? Number(digits) : Number.NaN
-}
 
 export function quoteDraft(draft: OrderDraft, services: Map<string, Service>, expressRate: number): OrderQuote {
   const items = draft.items.map((it) =>

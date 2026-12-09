@@ -1,3 +1,4 @@
+import { Link } from 'react-router'
 import type { OrderSummary } from '../../api/orders'
 import type { RpcResult } from '../../api/rpc'
 import { Button } from '../../components/ui/Button'
@@ -33,11 +34,19 @@ export function OrderSuccess({ result, onNew }: { result: RpcResult<OrderSummary
         ))}
       </dl>
       <p className="mt-4 text-xs text-slate-500">
-        Tulis kode tag ({order.order_number}-A, -B, …) di label tiap barang. Nota & kirim WA menyusul di langkah berikutnya.
+        Tulis kode tag ({order.order_number}-A, -B, …) di label tiap barang.
       </p>
-      <Button className="mt-4 w-full" onClick={onNew}>
-        + Order baru
-      </Button>
+      <div className="mt-4 grid gap-2 sm:grid-cols-2">
+        <Link
+          to={`/order/${order.id}`}
+          className="flex items-center justify-center rounded-lg bg-emerald-600 px-4 py-2.5 font-medium text-white hover:bg-emerald-700"
+        >
+          Lihat nota & kirim WA
+        </Link>
+        <Button variant="secondary" onClick={onNew}>
+          + Order baru
+        </Button>
+      </div>
     </div>
   )
 }

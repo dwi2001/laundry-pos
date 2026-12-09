@@ -11,6 +11,7 @@ const ALL: UserRole[] = ['owner', 'cashier', 'technician']
 /** Satu sumber kebenaran: menu navigasi + role yang boleh membuka route-nya. */
 export const ROUTES = [
   { path: '/kasir', label: 'Kasir', roles: ['owner', 'cashier'] },
+  { path: '/order', label: 'Order', roles: ['owner', 'cashier'] },
   { path: '/antrean', label: 'Antrean', roles: ALL },
   { path: '/dashboard', label: 'Dashboard', roles: ['owner'] },
   { path: '/master', label: 'Master', roles: ['owner', 'cashier'] },

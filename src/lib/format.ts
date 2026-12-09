@@ -17,3 +17,18 @@ export function waLink(phone: string, text?: string): string {
   const base = `https://wa.me/${phone}`
   return text ? `${base}?text=${encodeURIComponent(text)}` : base
 }
+
+/** ISO timestamp → "9 Des 2026 14.30" di zona toko. */
+export function formatDateTime(iso: string | null | undefined, timeZone = 'Asia/Jakarta'): string {
+  if (!iso) return '-'
+  return new Intl.DateTimeFormat('id-ID', {
+    day: 'numeric', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit', timeZone,
+  }).format(new Date(iso))
+}
+
+/** "50.000" / "50000" / "Rp 50.000" → 50000; kosong → 0; tidak valid → NaN */
+export function parseAmount(value: string): number {
+  const digits = value.replace(/[^\d]/g, '')
+  if (!value.trim()) return 0
+  return digits ? Number(digits) : Number.NaN
+}

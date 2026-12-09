@@ -2,7 +2,8 @@
 import { afterAll, describe, expect, it } from 'vitest'
 import { signInWithPassword, signOut } from './auth'
 import { searchCustomers } from './customers'
-import { createOrder, getStoreSettings } from './orders'
+import { addPayment, createOrder, getOrderDetail, getStoreSettings, listOrders } from './orders'
+import { getPublicStatus } from './publicStatus'
 import { listServices } from './services'
 import { quoteOrder } from '../lib/pricing'
 
@@ -68,5 +69,39 @@ describe.skipIf(!run)('order (Supabase lokal)', () => {
                   services: [{ service_id: services[0].id }] }],
       }),
     ).rejects.toThrow('Anda tidak punya akses untuk aksi ini.')
+  })
+
+  it('kasir: daftar, detail, pembayaran sampai lunas; status publik tanpa login', async () => {
+    await signInWithPassword('kasir@laundry.local', 'password123')
+    const [services, [customer]] = await Promise.all([listServices(), searchCustomers('Sinta')])
+    const s01 = services.find((s) => s.code === 'S01')!
+    const { data: order } = await createOrder({
+      customerId: customer.id, isExpress: false, discount: 0, notes: 'Tali diganti', payment: null,
+      items: [{ item_type: 'Sneakers', brand: 'Adidas', color: '', size: '', initial_condition: '', condition_agreed: true,
+                services: [{ service_id: s01.id }] }],
+    })
+
+    expect((await listOrders({ term: order.order_number! })).map((o) => o.id)).toEqual([order.id])
+    expect((await listOrders({ term: 'sinta', filter: 'unpaid' })).map((o) => o.id)).toContain(order.id)
+
+    const detail = await getOrderDetail(order.id!)
+    expect(detail.notes).toBe('Tali diganti')
+    expect(detail.items[0].order_item_services.map((x) => x.service_name)).toEqual([s01.name])
+
+    const dp = await addPayment({ orderId: order.id!, amount: 10000, method: 'cash', isRefund: false, notes: null })
+    expect(dp.message).toBe(`Pembayaran Rp 10.000 berhasil dicatat. Sisa tagihan Rp ${(s01.price - 10000).toLocaleString('id-ID')}.`)
+    const settle = await addPayment({ orderId: order.id!, amount: dp.data.balance!, method: 'qris', isRefund: false, notes: null })
+    expect(settle.message).toBe(`Pelunasan Rp ${(s01.price - 10000).toLocaleString('id-ID')} berhasil dicatat. Order ${order.order_number} sudah lunas.`)
+    expect(settle.data.payment_status).toBe('paid')
+    await expect(
+      addPayment({ orderId: order.id!, amount: 1000, method: 'cash', isRefund: true, notes: 'x' }),
+    ).rejects.toThrow('Refund hanya bisa dilakukan owner.')
+    expect((await getOrderDetail(order.id!)).payments.map((p) => p.type)).toEqual(['dp', 'settlement'])
+
+    await signOut()
+    const pub = await getPublicStatus(order.public_token!)
+    expect(pub).toMatchObject({ order_number: order.order_number, balance: 0, items: [{ item_type: 'Sneakers' }] })
+    expect(JSON.stringify(pub)).not.toContain(customer.phone)
+    expect(await getPublicStatus('token-yang-tidak-ada-123')).toBeNull()
   })
 })

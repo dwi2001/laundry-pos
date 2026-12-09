@@ -7,6 +7,8 @@ import KasirPage from '../features/kasir/KasirPage'
 import AntreanPage from '../features/antrean/AntreanPage'
 import DashboardPage from '../features/dashboard/DashboardPage'
 import MasterPage from '../features/master/MasterPage'
+import OrdersPage from '../features/orders/OrdersPage'
+import OrderDetailPage from '../features/orders/OrderDetailPage'
 import PublicStatusPage from '../features/status/PublicStatusPage'
 
 export const router = createBrowserRouter([
@@ -25,6 +27,22 @@ export const router = createBrowserRouter([
         element: (
           <RequireRole roles={rolesFor('/kasir')}>
             <KasirPage />
+          </RequireRole>
+        ),
+      },
+      {
+        path: '/order',
+        element: (
+          <RequireRole roles={rolesFor('/order')}>
+            <OrdersPage />
+          </RequireRole>
+        ),
+      },
+      {
+        path: '/order/:id',
+        element: (
+          <RequireRole roles={rolesFor('/order')}>
+            <OrderDetailPage />
           </RequireRole>
         ),
       },
