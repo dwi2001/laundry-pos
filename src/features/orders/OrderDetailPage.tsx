@@ -14,6 +14,8 @@ import { formatDate, formatDateTime, formatPhone, formatRupiah } from '../../lib
 import { useAuth } from '../auth/auth-context'
 import { ITEM_STATUS_LABEL, METHOD_LABEL, ORDER_STATUS_LABEL, PAYMENT_STATUS_LABEL, PAYMENT_TYPE_LABEL, STATUS_TONE } from '../../lib/labels'
 import { PaymentModal } from './PaymentModal'
+import { changedBy } from './history'
+import { StatusHistory } from './StatusHistory'
 import { PrintModal, type PrintDoc } from './print/PrintModal'
 import { buildReceiptText, statusUrl } from './receipt'
 
@@ -55,7 +57,8 @@ export default function OrderDetailPage() {
           <div>
             <h1 className="font-mono text-xl font-semibold">{o.order_number}</h1>
             <p className="text-sm text-slate-500">
-              Diterima {formatDateTime(o.received_at)} · Estimasi {formatDate(o.estimated_done_on)}
+              Diterima {formatDateTime(o.received_at)}
+              {detail.createdBy ? ` oleh ${detail.createdBy}` : ''} · Estimasi {formatDate(o.estimated_done_on)}
               {o.is_express ? ' · Express' : ''}
             </p>
           </div>
@@ -94,6 +97,13 @@ export default function OrderDetailPage() {
                 ))}
               </ul>
               {item.initial_condition && <p className="mt-1 text-xs text-slate-500">Kondisi awal: {item.initial_condition}</p>}
+              {item.status === 'picked_up' && (
+                <p className="mt-1 text-xs font-medium text-slate-700">
+                  Diambil {formatDateTime(item.picked_up_at)} · diserahkan oleh{' '}
+                  {changedBy(item.status_logs.findLast((l) => l.to_status === 'picked_up'))}
+                </p>
+              )}
+              <StatusHistory logs={item.status_logs} />
             </li>
           ))}
         </ul>
@@ -124,6 +134,7 @@ export default function OrderDetailPage() {
                   {PAYMENT_TYPE_LABEL[p.type]} · {METHOD_LABEL[p.method]}
                   <span className="block text-xs text-slate-500">
                     {formatDateTime(p.paid_at)}
+                    {p.received_by_profile ? ` · dicatat ${p.received_by_profile.full_name}` : ''}
                     {p.notes ? ` · ${p.notes}` : ''}
                   </span>
                 </span>

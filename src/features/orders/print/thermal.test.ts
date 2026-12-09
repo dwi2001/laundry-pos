@@ -10,6 +10,7 @@ const detail = {
     estimated_done_on: '2026-12-11', is_express: true, public_token: 'abc123',
   },
   notes: 'Tali diganti baru',
+  createdBy: 'Sari Wulandari',
   items: [
     { tag_code: 'LS-261209-004-A', item_type: 'Sneakers', brand: 'Nike', color: 'Putih', size: '42', status: 'queued',
       initial_condition: 'Sol menguning',
@@ -33,6 +34,7 @@ describe('buildThermalReceipt', () => {
   })
   it('rincian, total & sisa rata kanan', () => {
     expect(out).toContain('WA 0812-3456-7890')
+    expect(out).toContain(r('Kasir', 'Sari Wulandari'))
     expect(out).toContain('A. Sneakers Nike Putih 42')
     expect(out).toContain(r('  Deep Clean', 'Rp 82.500'))
     expect(out).toContain('B. Tas Ransel (BATAL)')
@@ -42,6 +44,10 @@ describe('buildThermalReceipt', () => {
     expect(out).toContain('Estimasi selesai: Jum, 11 Des')
     expect(lines).toContainEqual({ kind: 'qr', data: 'https://app.test/s/abc123' })
     expect(lines.at(-1)).toEqual({ kind: 'cut' })
+  })
+  it('tanpa data kasir (akun dihapus) → baris Kasir tidak dicetak', () => {
+    const anon = plain(buildThermalReceipt({ ...detail, createdBy: null }, store, 'x'))
+    expect(anon.some((l) => l.startsWith('Kasir'))).toBe(false)
   })
   it('lunas dicetak besar', () => {
     const paid = buildThermalReceipt({ ...detail, summary: { ...detail.summary, balance: 0 } } as OrderDetail, store, 'x')

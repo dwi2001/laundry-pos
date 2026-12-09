@@ -9,7 +9,7 @@ type Store = Pick<StoreSettings, 'name' | 'phone' | 'address' | 'timezone'>
 const describeItem = (i: OrderDetail['items'][number]) =>
   [i.item_type, i.brand, i.color, i.size].filter(Boolean).join(' ')
 
-export function buildThermalReceipt({ summary: o, items, notes }: OrderDetail, store: Store, origin: string): PrintLine[] {
+export function buildThermalReceipt({ summary: o, items, notes, createdBy }: OrderDetail, store: Store, origin: string): PrintLine[] {
   const lines: PrintLine[] = [
     ...text(store.name, { align: 'center', bold: true, big: store.name.length <= 16 }),
     ...(store.address ? text(store.address, { align: 'center' }) : []),
@@ -18,6 +18,7 @@ export function buildThermalReceipt({ summary: o, items, notes }: OrderDetail, s
     ...rows('Nota', o.order_number ?? '-', true),
     ...rows('Tanggal', formatDateTime(o.received_at, store.timezone)),
     ...rows('Pelanggan', o.customer_name ?? '-'),
+    ...(createdBy ? rows('Kasir', createdBy) : []),
     rule,
   ]
 

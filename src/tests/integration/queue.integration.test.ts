@@ -2,7 +2,7 @@
 import { afterAll, describe, expect, it } from 'vitest'
 import { signInWithPassword, signOut } from '../../api/auth'
 import { searchCustomers } from '../../api/customers'
-import { addPayment, createOrder } from '../../api/orders'
+import { addPayment, createOrder, getOrderDetail, listOrders } from '../../api/orders'
 import { listQueue, setItemStatus } from '../../api/queue'
 import { listServices } from '../../api/services'
 
@@ -43,5 +43,15 @@ describe.skipIf(!run)('antrean (Supabase lokal)', () => {
     await addPayment({ orderId: order.id!, amount: order.total!, method: 'cash', isRefund: false, notes: null })
     expect((await setItemStatus(item.id, 'picked_up')).message).toBe(`Barang ${tag} → Diambil.`)
     expect((await listQueue()).some((it) => it.id === item.id)).toBe(false)
+
+    // Riwayat tercatat lengkap di detail nota: siapa & alasan
+    const detail = await getOrderDetail(order.id!)
+    const logs = detail.items[0].status_logs
+    expect(logs.map((l) => l.to_status)).toEqual(['queued', 'in_progress', 'qc', 'done', 'picked_up'])
+    expect(logs.map((l) => l.changed_by_profile?.role)).toEqual(['cashier', 'technician', 'technician', 'technician', 'cashier'])
+    expect(detail.items[0].picked_up_at).not.toBeNull()
+    expect(detail.payments[0].received_by_profile?.role).toBe('cashier')
+    expect(detail.createdBy).toBeTruthy()
+    expect((await listOrders({ filter: 'picked_up' })).some((o) => o.id === order.id)).toBe(true)
   })
 })
