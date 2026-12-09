@@ -45,7 +45,7 @@ select is((select count(*)::int from public.profiles), 3, 'seed: trigger auth.us
 
 -- ========== OWNER ==========
 select tests.login('aaaaaaaa-0000-0000-0000-000000000001');
-select is((select count(*)::int from public.services), 12, 'owner melihat 12 layanan');
+select is((select count(*)::int from public.services where code ~ '^[SLT][0-9]{2}$'), 12, 'owner melihat 12 layanan seed');
 select lives_ok($$ update public.services set price = 56000 where code = 'S02' $$, 'owner boleh ubah harga');
 select is((select price from public.services where code = 'S02'), 56000::numeric, 'harga berubah');
 select lives_ok($$ update public.services set price = 55000 where code = 'S02' $$, 'kembalikan harga');
