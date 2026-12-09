@@ -4,7 +4,7 @@ import { Alert } from '../../../components/ui/Alert'
 import { Button } from '../../../components/ui/Button'
 import { Modal } from '../../../components/ui/Modal'
 import { SegmentedTabs } from '../../../components/ui/SegmentedTabs'
-import { encodeEscPos, PAPER_COLS, type PaperSize } from '../../../lib/escpos'
+import { encodeEscPos, PAPER_COLS, PAPER_LABEL, rulerTest, type PaperSize } from '../../../lib/escpos'
 import {
   isAndroid,
   isBluetoothSupported,
@@ -48,11 +48,11 @@ export function PrintModal({ doc, detail, store, onDocChange, onClose }: Props) 
     onClose()
   }
 
-  const printBluetooth = async () => {
+  const printBluetooth = async (doc = lines) => {
     setPrinting(true)
     setStatus(null)
     try {
-      const message = await printViaBluetooth(encodeEscPos(lines))
+      const message = await printViaBluetooth(encodeEscPos(doc))
       savePrintMethod('bluetooth')
       setStatus({ ok: true, message })
     } catch (err) {
@@ -96,8 +96,11 @@ export function PrintModal({ doc, detail, store, onDocChange, onClose }: Props) 
             }}
             className="rounded-lg border border-slate-300 bg-white px-2 py-1.5"
           >
-            <option value="58">58 mm</option>
-            <option value="80">80 mm</option>
+            {(Object.keys(PAPER_LABEL) as PaperSize[]).map((size) => (
+              <option key={size} value={size}>
+                {PAPER_LABEL[size]}
+              </option>
+            ))}
           </select>
         </label>
 
@@ -115,6 +118,15 @@ export function PrintModal({ doc, detail, store, onDocChange, onClose }: Props) 
             </Button>
           )}
         </div>
+        {bluetooth && (
+          <p className="text-xs text-slate-500">
+            Hasil cetak tidak selebar kertas?{' '}
+            <button type="button" disabled={printing} onClick={() => void printBluetooth(rulerTest())} className="font-medium text-brand underline">
+              Cetak tes lebar
+            </button>
+            , lalu pilih jumlah karakter sesuai angka terakhir di baris pertama.
+          </p>
+        )}
         {!bluetooth && !android && (
           <p className="text-xs text-slate-500">
             Browser ini tidak bisa mengakses printer Bluetooth. Buka aplikasi ini di <b>Chrome Android</b> atau Chrome di laptop.

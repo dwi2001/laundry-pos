@@ -92,5 +92,8 @@ export const savePrintMethod = (m: PrintMethod) => localStorage.setItem(METHOD_K
 
 /** Lebar kertas disimpan per perangkat (tiap HP bisa tersambung ke printer berbeda). */
 const PAPER_KEY = 'print-paper'
-export const loadPaperSize = (): PaperSize => (localStorage.getItem(PAPER_KEY) === '80' ? '80' : '58')
+export const loadPaperSize = (): PaperSize => {
+  const saved = localStorage.getItem(PAPER_KEY)
+  return saved === '80' || saved === '80-42' ? saved : '58'
+}
 export const savePaperSize = (size: PaperSize) => localStorage.setItem(PAPER_KEY, size)

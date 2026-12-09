@@ -1,9 +1,14 @@
 // Dokumen cetak thermal (58mm = 32 kolom, 80mm = 48 kolom) + encoder ESC/POS.
 // Dokumen yang sama dipakai untuk pratinjau di layar dan untuk byte ke printer.
 
-export type PaperSize = '58' | '80'
-/** Jumlah karakter per baris (font standar 12x24) untuk tiap lebar kertas. */
-export const PAPER_COLS: Record<PaperSize, number> = { '58': 32, '80': 48 }
+export type PaperSize = '58' | '80' | '80-42'
+/** Jumlah karakter per baris (Font A 12x24) untuk tiap lebar kertas. */
+export const PAPER_COLS: Record<PaperSize, number> = { '58': 32, '80': 48, '80-42': 42 }
+export const PAPER_LABEL: Record<PaperSize, string> = {
+  '58': '58 mm (32 karakter)',
+  '80': '80 mm (48 karakter)',
+  '80-42': '80 mm (42 karakter)',
+}
 
 export type PrintLine =
   | { kind: 'text'; text: string; align?: 'left' | 'center'; bold?: boolean; /** lebar & tinggi ganda (setengah jumlah kolom) */ big?: boolean }
@@ -88,7 +93,9 @@ function qrBytes(data: string): number[] {
 }
 
 export function encodeEscPos(lines: PrintLine[]): Uint8Array {
-  const out: number[] = [ESC, 0x40] // init
+  // init + paksa Font A (12x24): sebagian printer memakai Font B kecil sebagai bawaan,
+  // sehingga 32/48 karakter hanya mengisi setengah/¾ lebar kertas.
+  const out: number[] = [ESC, 0x40, ESC, 0x4d, 0x00]
   const ascii = (s: string) => out.push(...Array.from(s, (c) => c.charCodeAt(0)))
   for (const line of lines) {
     switch (line.kind) {
@@ -126,4 +133,25 @@ export function printDoc(cols: number) {
       row(left, right, cols).map((l) => ({ kind: 'text', text: l, bold })),
     rule: (): PrintLine => ({ kind: 'text', text: '-'.repeat(cols) }),
   }
+}
+
+/**
+ * Cetakan tes lebar: deretan angka sepanjang 64 karakter tanpa dibungkus.
+ * Printer melipat sendiri baris yang kepanjangan, jadi angka terakhir di baris pertama
+ * = jumlah karakter yang muat per baris.
+ */
+export function rulerTest(): PrintLine[] {
+  const units = Array.from({ length: 64 }, (_, i) => String((i + 1) % 10)).join('')
+  const tens = Array.from({ length: 64 }, (_, i) => ((i + 1) % 10 === 0 ? String((i + 1) / 10) : '.')).join('')
+  return [
+    { kind: 'text', text: 'TES LEBAR KERTAS', bold: true },
+    { kind: 'text', text: tens },
+    { kind: 'text', text: units },
+    { kind: 'feed', lines: 1 },
+    { kind: 'text', text: 'Lihat baris angka di atas: angka' },
+    { kind: 'text', text: 'terakhir sebelum turun baris =' },
+    { kind: 'text', text: 'jumlah karakter per baris.' },
+    { kind: 'feed', lines: 3 },
+    { kind: 'cut' },
+  ]
 }

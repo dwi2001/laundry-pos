@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { encodeEscPos, printDoc, row, toPrinterText, wrap } from './escpos'
+import { encodeEscPos, printDoc, row, rulerTest, toPrinterText, wrap } from './escpos'
 
 describe('toPrinterText', () => {
   it('aksen & simbol jadi ASCII', () => {
@@ -43,10 +43,20 @@ describe('printDoc', () => {
   })
 })
 
+describe('rulerTest', () => {
+  it('64 kolom angka, puluhan ditandai', () => {
+    const [, tens, units] = rulerTest() as { text: string }[]
+    expect(units.text).toHaveLength(64)
+    expect(units.text.slice(0, 12)).toBe('123456789012')
+    expect(tens.text.slice(0, 20)).toBe('.........1.........2')
+    expect(tens.text.slice(32, 40)).toBe('.......4')
+  })
+})
+
 describe('encodeEscPos', () => {
   it('init, teks tebal/besar, garis & potong', () => {
     const bytes = Array.from(encodeEscPos([{ kind: 'text', text: 'Hai', bold: true, big: true }, { kind: 'cut' }]))
-    expect(bytes.slice(0, 2)).toEqual([0x1b, 0x40])
+    expect(bytes.slice(0, 5)).toEqual([0x1b, 0x40, 0x1b, 0x4d, 0x00]) // init + Font A
     expect(bytes).toEqual(expect.arrayContaining([0x1b, 0x45, 1, 0x1d, 0x21, 0x11, 0x48, 0x61, 0x69, 0x0a]))
     expect(bytes.join(',')).toContain([0x1d, 0x56, 0x42, 0x00].join(','))
   })
