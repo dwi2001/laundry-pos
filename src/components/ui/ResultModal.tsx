@@ -24,7 +24,7 @@ export function ResultModal({ result, onClose }: { result: ResultState | null; o
             </div>
           </div>
           <Button className="w-full" variant={result.ok ? 'primary' : 'secondary'} onClick={onClose} autoFocus>
-            {result.ok ? 'OK' : 'Kembali ke form'}
+            {result.closeLabel ?? (result.ok ? 'OK' : 'Kembali ke form')}
           </Button>
         </div>
       )}

@@ -4,6 +4,7 @@ import { Link, useSearchParams } from 'react-router'
 import { listOrders, ORDER_FILTER_LABEL, type OrderFilter } from '../../api/orders'
 import { Alert } from '../../components/ui/Alert'
 import { Badge } from '../../components/ui/Badge'
+import { ChipTabs } from '../../components/ui/ChipTabs'
 import { inputClass } from '../../components/ui/styles'
 import { formatDate, formatDateTime, formatRupiah } from '../../lib/format'
 import { ORDER_STATUS_LABEL, PAYMENT_STATUS_LABEL, STATUS_TONE } from '../../lib/labels'
@@ -52,21 +53,12 @@ export default function OrdersPage() {
         aria-label="Cari order"
         className={inputClass}
       />
-      <div className="my-3 flex gap-2 overflow-x-auto pb-1">
-        {FILTERS.map((f) => (
-          <button
-            key={f}
-            type="button"
-            aria-pressed={filter === f}
-            onClick={() => update({ f: f === 'all' ? '' : f })}
-            className={`shrink-0 rounded-full border px-3 py-1 text-sm ${
-              filter === f ? 'border-brand bg-brand text-white' : 'border-slate-300 bg-white text-slate-700'
-            }`}
-          >
-            {ORDER_FILTER_LABEL[f]}
-          </button>
-        ))}
-      </div>
+      <ChipTabs
+        className="my-3"
+        options={FILTERS.map((f) => ({ value: f, label: ORDER_FILTER_LABEL[f] }))}
+        value={filter}
+        onChange={(f) => update({ f: f === 'all' ? '' : f })}
+      />
 
       {error && <Alert>{error.message}</Alert>}
       {isPending && <Loading />}

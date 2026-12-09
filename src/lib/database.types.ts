@@ -359,30 +359,8 @@ isOneToOne: false
 { Args: { "p_category": Database["public"]['Enums']["service_category"],"p_code": string,"p_description"?: string,"p_estimated_days": number,"p_id"?: string,"p_is_active"?: boolean,"p_name": string,"p_price": number }; Returns: Json
                            },
 "set_item_status":
-{ Args: { "p_item_id": string,"p_note"?: string,"p_status": Database["public"]['Enums']["item_status"] }; Returns: {
-              "assigned_to": string | null,
-"brand": string | null,
-"color": string | null,
-"condition_agreed": boolean,
-"created_at": string,
-"done_at": string | null,
-"id": string,
-"initial_condition": string | null,
-"item_type": string,
-"order_id": string,
-"picked_up_at": string | null,
-"size": string | null,
-"status": Database["public"]['Enums']["item_status"],
-"store_id": string,
-"tag_code": string,
-"updated_at": string
-            }
-                          SetofOptions: {
-        from: "*"
-        to: "order_items"
-        isOneToOne: true
-        isSetofReturn: false
-      } }
+{ Args: { "p_item_id": string,"p_note"?: string,"p_status": Database["public"]['Enums']["item_status"] }; Returns: Json
+                           }
           }
           Enums: {
             "expense_category": "material"|"equipment"|"rent"|"salary"|"utility"|"marketing"|"other","item_status": "queued"|"in_progress"|"qc"|"done"|"picked_up"|"complaint"|"cancelled","payment_method": "cash"|"transfer"|"qris","payment_type": "dp"|"settlement"|"refund","photo_kind": "before"|"after"|"damage","service_category": "shoe"|"bag"|"other","user_role": "owner"|"cashier"|"technician"
