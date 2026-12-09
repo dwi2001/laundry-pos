@@ -15,7 +15,8 @@
     "db:stop": "supabase stop",
     "db:reset": "supabase db reset",
     "db:types": "supabase gen types typescript --local > src/lib/database.types.ts",
-    "db:test": "supabase test db"
+    "db:test": "supabase test db",
+    "test:integration": "RUN_INTEGRATION=1 vitest run --no-file-parallelism src/api/*.integration.test.ts"
   },
   "dependencies": {
     "@hookform/resolvers": "^7.0.12",

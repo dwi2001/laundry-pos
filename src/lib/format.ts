@@ -1,0 +1,19 @@
+const rupiah = new Intl.NumberFormat('id-ID', { style: 'currency', currency: 'IDR', maximumFractionDigits: 0 })
+
+/** 55000 → "Rp 55.000" (spasi biasa, bukan NBSP). */
+export function formatRupiah(value: number | null | undefined): string {
+  if (value == null || Number.isNaN(value)) return '-'
+  return rupiah.format(value).replace(/ /g, ' ')
+}
+
+/** 6281234567890 → "0812-3456-7890" (tampilan lokal). */
+export function formatPhone(phone: string | null | undefined): string {
+  if (!phone) return '-'
+  const local = phone.startsWith('62') ? `0${phone.slice(2)}` : phone
+  return local.replace(/^(\d{4})(\d{4})(\d+)$/, '$1-$2-$3')
+}
+
+export function waLink(phone: string, text?: string): string {
+  const base = `https://wa.me/${phone}`
+  return text ? `${base}?text=${encodeURIComponent(text)}` : base
+}
