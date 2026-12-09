@@ -26,9 +26,12 @@ export function OrderSuccess({ result, onNew }: { result: RpcResult<OrderSummary
       )}
       <InfoList variant="divided" className="mt-4 text-sm" items={rows.map(([label, value]) => ({ label, value }))} />
       <p className="mt-4 text-xs text-slate-500">
-        Tulis kode tag ({order.order_number}-A, -B, …) di label tiap barang.
+        Cetak tag atau tulis kode ({order.order_number}-A, -B, …) di label tiap barang.
       </p>
-      <div className="mt-4 grid gap-2 sm:grid-cols-2">
+      <div className="mt-4 grid gap-2 sm:grid-cols-3">
+        <ButtonLink to={`/order/${order.id}?cetak=nota`} variant="secondary">
+          🖨 Cetak nota & tag
+        </ButtonLink>
         <ButtonLink to={`/order/${order.id}`} variant="success">
           Lihat nota & kirim WA
         </ButtonLink>

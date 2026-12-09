@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { useQuery, useQueryClient } from '@tanstack/react-query'
-import { Link, useParams } from 'react-router'
+import { Link, useParams, useSearchParams } from 'react-router'
 import { getOrderDetail, getStoreSettings } from '../../api/orders'
 import { Alert } from '../../components/ui/Alert'
 import { Badge } from '../../components/ui/Badge'
@@ -14,6 +14,7 @@ import { formatDate, formatDateTime, formatPhone, formatRupiah } from '../../lib
 import { useAuth } from '../auth/auth-context'
 import { ITEM_STATUS_LABEL, METHOD_LABEL, ORDER_STATUS_LABEL, PAYMENT_STATUS_LABEL, PAYMENT_TYPE_LABEL, STATUS_TONE } from '../../lib/labels'
 import { PaymentModal } from './PaymentModal'
+import { PrintModal, type PrintDoc } from './print/PrintModal'
 import { buildReceiptText, statusUrl } from './receipt'
 
 export default function OrderDetailPage() {
@@ -22,6 +23,9 @@ export default function OrderDetailPage() {
   const queryClient = useQueryClient()
   const [paying, setPaying] = useState<'pay' | 'refund' | null>(null)
   const [result, setResult] = useState<ResultState | null>(null)
+  const [params, setParams] = useSearchParams()
+  const printDoc = params.get('cetak') === 'tag' ? 'tag' : params.get('cetak') === 'nota' ? 'nota' : null
+  const setPrintDoc = (doc: PrintDoc | null) => setParams(doc ? { cetak: doc } : {}, { replace: true })
 
   const detailQuery = useQuery({ queryKey: ['order', id], queryFn: () => getOrderDetail(id) })
   const storeQuery = useQuery({ queryKey: ['store-settings'], queryFn: getStoreSettings, staleTime: 5 * 60_000 })
@@ -144,7 +148,15 @@ export default function OrderDetailPage() {
       </Card>
 
       <Card as="section" className="space-y-2">
-        <h2 className="font-semibold">Kirim ke pelanggan</h2>
+        <h2 className="font-semibold">Nota & tag</h2>
+        <div className="grid grid-cols-2 gap-2">
+          <Button variant="secondary" onClick={() => setPrintDoc('nota')} disabled={!storeQuery.data}>
+            🖨 Cetak nota
+          </Button>
+          <Button variant="secondary" onClick={() => setPrintDoc('tag')} disabled={!storeQuery.data}>
+            🏷 Cetak tag barang
+          </Button>
+        </div>
         {receipt && o.customer_phone ? (
           <WhatsAppButton phone={o.customer_phone} text={receipt} className="w-full">
             Kirim nota via WhatsApp
@@ -174,6 +186,15 @@ export default function OrderDetailPage() {
         }}
       />
       <ResultModal result={result} onClose={() => setResult(null)} />
+      {storeQuery.data && (
+        <PrintModal
+          doc={printDoc}
+          detail={detail}
+          store={storeQuery.data}
+          onDocChange={setPrintDoc}
+          onClose={() => setPrintDoc(null)}
+        />
+      )}
     </div>
   )
 }
