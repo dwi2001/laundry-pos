@@ -88,7 +88,7 @@ export function validateDraft(draft: OrderDraft, quote: OrderQuote): DraftErrors
   return errors
 }
 
-export function toNewOrder(draft: OrderDraft, quote: OrderQuote): NewOrder {
+export function toNewOrder(draft: OrderDraft): NewOrder {
   if (!draft.customer) throw new Error('Pelanggan belum dipilih')
   const pay = parseAmount(draft.payAmount)
   return {
@@ -105,9 +105,6 @@ export function toNewOrder(draft: OrderDraft, quote: OrderQuote): NewOrder {
       condition_agreed: it.condition_agreed,
       services: it.serviceIds.map((service_id) => ({ service_id })),
     })),
-    payment:
-      pay > 0
-        ? { type: pay >= quote.total ? 'settlement' : 'dp', method: draft.payMethod, amount: pay }
-        : null,
+    payment: pay > 0 ? { method: draft.payMethod, amount: pay } : null,
   }
 }

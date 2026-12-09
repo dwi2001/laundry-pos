@@ -344,30 +344,16 @@ isOneToOne: false
           }
           Functions: {
             "create_order":
-{ Args: { "p_customer_id": string,"p_discount"?: number,"p_is_express"?: boolean,"p_items": Json,"p_notes"?: string,"p_payment"?: Json }; Returns: {
-              "cancelled_at": string | null,
-"created_at": string,
-"created_by": string | null,
-"customer_id": string,
-"discount": number,
-"estimated_done_on": string | null,
-"id": string,
-"is_express": boolean,
-"notes": string | null,
-"order_number": string,
-"public_token": string,
-"received_at": string,
-"store_id": string,
-"updated_at": string
-            }
-                          SetofOptions: {
-        from: "*"
-        to: "orders"
-        isOneToOne: true
-        isSetofReturn: false
-      } },
+{ Args: { "p_customer_id": string,"p_discount"?: number,"p_is_express"?: boolean,"p_items": Json,"p_notes"?: string,"p_payment"?: Json }; Returns: Json
+                           },
 "get_public_status":
 { Args: { "p_token": string }; Returns: Json
+                           },
+"save_customer":
+{ Args: { "p_address"?: string,"p_id"?: string,"p_name": string,"p_notes"?: string,"p_phone": string }; Returns: Json
+                           },
+"save_service":
+{ Args: { "p_category": Database["public"]['Enums']["service_category"],"p_code": string,"p_description"?: string,"p_estimated_days": number,"p_id"?: string,"p_is_active"?: boolean,"p_name": string,"p_price": number }; Returns: Json
                            },
 "set_item_status":
 { Args: { "p_item_id": string,"p_note"?: string,"p_status": Database["public"]['Enums']["item_status"] }; Returns: {

@@ -1,11 +1,13 @@
 import type { OrderSummary } from '../../api/orders'
+import type { RpcResult } from '../../api/rpc'
 import { Button } from '../../components/ui/Button'
 import { formatPhone, formatRupiah } from '../../lib/format'
 import { formatDate } from '../../lib/pricing'
 
 const PAYMENT_LABEL: Record<string, string> = { paid: 'Lunas', partial: 'DP', unpaid: 'Belum bayar' }
 
-export function OrderSuccess({ order, onNew }: { order: OrderSummary; onNew: () => void }) {
+export function OrderSuccess({ result, onNew }: { result: RpcResult<OrderSummary>; onNew: () => void }) {
+  const order = result.data
   const rows: Array<[string, string]> = [
     ['Pelanggan', `${order.customer_name ?? '-'} · ${formatPhone(order.customer_phone)}`],
     ['Jumlah barang', `${order.items_total ?? 0}${order.is_express ? ' · Express' : ''}`],
@@ -17,7 +19,7 @@ export function OrderSuccess({ order, onNew }: { order: OrderSummary; onNew: () 
 
   return (
     <div className="rounded-xl border border-emerald-200 bg-white p-6">
-      <p className="text-sm font-medium text-emerald-700">✓ Order tersimpan</p>
+      <p className="text-sm font-medium text-emerald-700">✓ {result.message}</p>
       <h1 className="mt-1 font-mono text-2xl font-semibold tracking-wide">{order.order_number}</h1>
       {order.payment_status && (
         <p className="mt-1 text-sm text-slate-600">Status bayar: {PAYMENT_LABEL[order.payment_status] ?? order.payment_status}</p>

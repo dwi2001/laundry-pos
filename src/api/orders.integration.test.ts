@@ -19,7 +19,7 @@ describe.skipIf(!run)('order (Supabase lokal)', () => {
 
     for (const isExpress of [false, true]) {
       const quote = quoteOrder(items, { isExpress, expressRate: settings.expressSurcharge, discount: 5000 })
-      const order = await createOrder({
+      const { message, data: order } = await createOrder({
         customerId: customer.id,
         isExpress,
         discount: 5000,
@@ -29,8 +29,9 @@ describe.skipIf(!run)('order (Supabase lokal)', () => {
           brand: '', color: '', size: '', initial_condition: '', condition_agreed: true,
           services: svcs.map((s) => ({ service_id: s.id })),
         })),
-        payment: { type: 'dp', method: 'cash', amount: 50000 },
+        payment: { method: 'cash', amount: 50000 },
       })
+      expect(message).toBe(`Order ${order.order_number} berhasil disimpan.`)
       expect(order.subtotal).toBe(quote.subtotal)
       expect(order.total).toBe(quote.total)
       expect(order.paid).toBe(50000)
@@ -45,7 +46,7 @@ describe.skipIf(!run)('order (Supabase lokal)', () => {
     }
   })
 
-  it('pesan error RPC diterjemahkan', async () => {
+  it('pesan error dari backend diteruskan apa adanya', async () => {
     await signInWithPassword('kasir@laundry.local', 'password123')
     const [services, [customer]] = await Promise.all([listServices(), searchCustomers('Budi')])
     await expect(
@@ -54,7 +55,7 @@ describe.skipIf(!run)('order (Supabase lokal)', () => {
         items: [{ item_type: 'X', brand: '', color: '', size: '', initial_condition: '', condition_agreed: true,
                   services: [{ service_id: services[0].id }] }],
       }),
-    ).rejects.toThrow('Diskon melebihi subtotal.')
+    ).rejects.toThrow(/^Diskon \(Rp 99\.999\.999\) melebihi subtotal \(Rp [\d.]+\)\.$/)
   })
 
   it('teknisi tidak bisa membuat order', async () => {

@@ -1,6 +1,7 @@
 import { getSupabase } from '../lib/supabase'
 import type { Enums, Tables } from '../lib/database.types'
 import { toAppError } from './errors'
+import { callRpc, type RpcResult } from './rpc'
 
 export type Service = Tables<'services'>
 export type ServiceCategory = Enums<'service_category'>
@@ -21,8 +22,6 @@ export interface ServiceInput {
   is_active: boolean
 }
 
-const DUPLICATE = { duplicate: 'Kode layanan sudah dipakai.' }
-
 export async function listServices({ includeInactive = false } = {}): Promise<Service[]> {
   let query = getSupabase().from('services').select('*').order('sort_order').order('name')
   if (!includeInactive) query = query.eq('is_active', true)
@@ -31,14 +30,16 @@ export async function listServices({ includeInactive = false } = {}): Promise<Se
   return data
 }
 
-export async function createService(input: ServiceInput): Promise<Service> {
-  const { data, error } = await getSupabase().from('services').insert(input).select().single()
-  if (error) throw toAppError(error, DUPLICATE)
-  return data
-}
-
-export async function updateService(id: string, input: ServiceInput): Promise<Service> {
-  const { data, error } = await getSupabase().from('services').update(input).eq('id', id).select().single()
-  if (error) throw toAppError(error, DUPLICATE)
-  return data
+/** Tambah (tanpa id) atau ubah layanan. Hak akses (owner), validasi & pesan ada di RPC save_service. */
+export function saveService(input: ServiceInput, id?: string): Promise<RpcResult<Service>> {
+  return callRpc<Service, 'save_service'>('save_service', {
+    p_id: id,
+    p_code: input.code,
+    p_name: input.name,
+    p_category: input.category,
+    p_price: input.price,
+    p_estimated_days: input.estimated_days,
+    p_description: input.description ?? undefined,
+    p_is_active: input.is_active,
+  })
 }

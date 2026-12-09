@@ -38,14 +38,14 @@ describe('orderDraft', () => {
     expect(errors.payAmount).toBe('Pembayaran melebihi total')
   })
 
-  it('payload RPC: DP sebagian → type dp', () => {
+  it('payload RPC (tipe DP/pelunasan ditentukan backend)', () => {
     const d = { ...filled(), payAmount: '50.000', payMethod: 'qris' as const, notes: '  ' }
-    const order = toNewOrder(d, quoteDraft(d, services, 0.5))
+    const order = toNewOrder(d)
     expect(order).toMatchObject({
       customerId: 'c1',
       discount: 0,
       notes: null,
-      payment: { type: 'dp', method: 'qris', amount: 50000 },
+      payment: { method: 'qris', amount: 50000 },
     })
     expect(order.items[0]).toMatchObject({
       item_type: 'Sneakers',
@@ -53,10 +53,7 @@ describe('orderDraft', () => {
     })
   })
 
-  it('bayar penuh → settlement; tanpa bayar → payment null', () => {
-    const full = { ...filled(), payAmount: '115.000' }
-    expect(toNewOrder(full, quoteDraft(full, services, 0.5)).payment?.type).toBe('settlement')
-    const none = filled()
-    expect(toNewOrder(none, quoteDraft(none, services, 0.5)).payment).toBeNull()
+  it('tanpa bayar → payment null', () => {
+    expect(toNewOrder(filled()).payment).toBeNull()
   })
 })

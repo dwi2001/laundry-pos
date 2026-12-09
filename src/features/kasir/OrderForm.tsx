@@ -1,6 +1,7 @@
 import { useMemo, useState } from 'react'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { createOrder, getStoreSettings, METHOD_LABEL, type OrderSummary, type PaymentMethod } from '../../api/orders'
+import type { RpcResult } from '../../api/rpc'
 import { listServices } from '../../api/services'
 import { Alert } from '../../components/ui/Alert'
 import { Button } from '../../components/ui/Button'
@@ -17,7 +18,7 @@ import {
 
 const sectionClass = 'rounded-xl border border-slate-200 bg-white p-4'
 
-export function OrderForm({ onCreated }: { onCreated: (order: OrderSummary) => void }) {
+export function OrderForm({ onCreated }: { onCreated: (result: RpcResult<OrderSummary>) => void }) {
   const queryClient = useQueryClient()
   const [draft, setDraft] = useState<OrderDraft>(emptyDraft)
   const [showErrors, setShowErrors] = useState(false)
@@ -34,10 +35,10 @@ export function OrderForm({ onCreated }: { onCreated: (order: OrderSummary) => v
   const balance = quote.total - (Number.isNaN(pay) ? 0 : pay)
 
   const save = useMutation({
-    mutationFn: () => createOrder(toNewOrder(draft, quote)),
-    onSuccess: (order) => {
+    mutationFn: () => createOrder(toNewOrder(draft)),
+    onSuccess: (result) => {
       void queryClient.invalidateQueries({ queryKey: ['orders'] })
-      onCreated(order)
+      onCreated(result)
     },
   })
 

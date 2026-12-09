@@ -1,13 +1,13 @@
 import { useDeferredValue, useState } from 'react'
 import { keepPreviousData, useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
-import { createCustomer, searchCustomers, type Customer, type CustomerInput } from '../../api/customers'
+import { saveCustomer, searchCustomers, type Customer, type CustomerInput } from '../../api/customers'
 import { Button } from '../../components/ui/Button'
 import { Modal } from '../../components/ui/Modal'
 import { ResultModal, type ResultState } from '../../components/ui/ResultModal'
 import { inputClass } from '../../components/ui/styles'
 import { formatPhone } from '../../lib/format'
 import { CustomerForm } from '../master/CustomerForm'
-import { customerFailed, customerSaved } from '../master/customerResult'
+import { customerSaved, saveFailed } from '../master/customerResult'
 
 interface Props {
   value: Customer | null
@@ -30,15 +30,15 @@ export function CustomerPicker({ value, onChange, error }: Props) {
   })
 
   const create = useMutation({
-    mutationFn: (input: CustomerInput) => createCustomer(input),
-    onSuccess: (customer) => {
+    mutationFn: (input: CustomerInput) => saveCustomer(input),
+    onSuccess: (result) => {
       void queryClient.invalidateQueries({ queryKey: ['customers'] })
       setAdding(false)
       setTerm('')
-      onChange(customer)
-      setResult(customerSaved(customer, 'create'))
+      onChange(result.data)
+      setResult(customerSaved(result))
     },
-    onError: (err) => setResult(customerFailed(err, 'create')),
+    onError: (err) => setResult(saveFailed(err)),
   })
 
   // Posisi sama di kedua cabang (indeks 0 fragment) agar tidak dipasang ulang saat pelanggan terpilih.

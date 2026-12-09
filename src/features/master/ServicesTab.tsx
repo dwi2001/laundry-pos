@@ -1,15 +1,18 @@
 import { useState } from 'react'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
-import { CATEGORY_LABEL, createService, listServices, updateService, type Service } from '../../api/services'
+import { CATEGORY_LABEL, listServices, saveService, type Service, type ServiceInput } from '../../api/services'
 import { Alert } from '../../components/ui/Alert'
 import { Button } from '../../components/ui/Button'
 import { Modal } from '../../components/ui/Modal'
+import { ResultModal, type ResultState } from '../../components/ui/ResultModal'
 import { formatRupiah } from '../../lib/format'
+import { saveFailed } from './customerResult'
 import { ServiceForm } from './ServiceForm'
 
 export function ServicesTab({ canEdit }: { canEdit: boolean }) {
   const queryClient = useQueryClient()
   const [editing, setEditing] = useState<Service | 'new' | null>(null)
+  const [result, setResult] = useState<ResultState | null>(null)
 
   const { data, isPending, error } = useQuery({
     queryKey: ['services', { includeInactive: canEdit }],
@@ -17,12 +20,14 @@ export function ServicesTab({ canEdit }: { canEdit: boolean }) {
   })
 
   const save = useMutation({
-    mutationFn: (input: Parameters<typeof createService>[0]) =>
-      editing && editing !== 'new' ? updateService(editing.id, input) : createService(input),
-    onSuccess: () => {
+    mutationFn: (input: ServiceInput) => saveService(input, editing && editing !== 'new' ? editing.id : undefined),
+    onSuccess: ({ message, data }) => {
       void queryClient.invalidateQueries({ queryKey: ['services'] })
       setEditing(null)
+      setResult({ ok: true, message, details: `${data.code} · ${data.name} · ${formatRupiah(data.price)}` })
     },
+    // Form tetap terbuka di belakang modal gagal, isian tidak hilang.
+    onError: (err) => setResult(saveFailed(err)),
   })
 
   const close = () => {
@@ -76,11 +81,12 @@ export function ServicesTab({ canEdit }: { canEdit: boolean }) {
           key={editing === 'new' ? 'new' : editing?.id}
           initial={editing && editing !== 'new' ? editing : undefined}
           submitting={save.isPending}
-          error={save.error?.message ?? null}
+          error={null}
           onSubmit={(input) => save.mutate(input)}
           onCancel={close}
         />
       </Modal>
+      <ResultModal result={result} onClose={() => setResult(null)} />
     </section>
   )
 }

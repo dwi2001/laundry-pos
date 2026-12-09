@@ -1,6 +1,6 @@
 import { useDeferredValue, useState } from 'react'
 import { keepPreviousData, useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
-import { createCustomer, searchCustomers, updateCustomer, type Customer, type CustomerInput } from '../../api/customers'
+import { saveCustomer, searchCustomers, type Customer, type CustomerInput } from '../../api/customers'
 import { Alert } from '../../components/ui/Alert'
 import { Button } from '../../components/ui/Button'
 import { Modal } from '../../components/ui/Modal'
@@ -8,7 +8,7 @@ import { ResultModal, type ResultState } from '../../components/ui/ResultModal'
 import { inputClass } from '../../components/ui/styles'
 import { formatPhone, waLink } from '../../lib/format'
 import { CustomerForm } from './CustomerForm'
-import { customerFailed, customerSaved } from './customerResult'
+import { customerSaved, saveFailed } from './customerResult'
 
 export function CustomersTab() {
   const queryClient = useQueryClient()
@@ -16,7 +16,6 @@ export function CustomersTab() {
   const deferredTerm = useDeferredValue(term.trim())
   const [editing, setEditing] = useState<Customer | 'new' | null>(null)
   const [result, setResult] = useState<ResultState | null>(null)
-  const mode = editing === 'new' ? 'create' : 'update'
 
   const { data, isPending, isFetching, error } = useQuery({
     queryKey: ['customers', deferredTerm],
@@ -25,15 +24,14 @@ export function CustomersTab() {
   })
 
   const save = useMutation({
-    mutationFn: (input: CustomerInput) =>
-      editing && editing !== 'new' ? updateCustomer(editing.id, input) : createCustomer(input),
-    onSuccess: (customer) => {
+    mutationFn: (input: CustomerInput) => saveCustomer(input, editing && editing !== 'new' ? editing.id : undefined),
+    onSuccess: (result) => {
       void queryClient.invalidateQueries({ queryKey: ['customers'] })
       setEditing(null)
-      setResult(customerSaved(customer, mode))
+      setResult(customerSaved(result))
     },
     // Form tetap terbuka di belakang modal gagal, isian tidak hilang.
-    onError: (err) => setResult(customerFailed(err, mode)),
+    onError: (err) => setResult(saveFailed(err)),
   })
 
   const close = () => {

@@ -1,21 +1,20 @@
 import type { Customer } from '../../api/customers'
+import type { RpcResult } from '../../api/rpc'
 import type { ResultState } from '../../components/ui/ResultModal'
 import { formatPhone } from '../../lib/format'
 
-type Mode = 'create' | 'update'
-
-/** Isi modal hasil simpan pelanggan, memakai data balikan dari server. */
-export function customerSaved(customer: Customer, mode: Mode): ResultState {
+/** Modal berhasil: pesan dari backend + data pelanggan yang dikembalikan backend. */
+export function customerSaved({ message, data }: RpcResult<Customer>): ResultState {
   const rows: Array<[string, string]> = [
-    ['Nama', customer.name],
-    ['No. WhatsApp', formatPhone(customer.phone)],
-    ['Alamat', customer.address ?? '-'],
-    ['Catatan', customer.notes ?? '-'],
+    ['Nama', data.name],
+    ['No. WhatsApp', formatPhone(data.phone)],
+    ['Alamat', data.address ?? '-'],
+    ['Catatan', data.notes ?? '-'],
   ]
   return {
     ok: true,
-    title: mode === 'create' ? 'Pelanggan berhasil ditambahkan' : 'Pelanggan berhasil diperbarui',
-    body: (
+    message,
+    details: (
       <dl className="space-y-1">
         {rows.map(([k, v]) => (
           <div key={k} className="flex gap-3">
@@ -28,15 +27,4 @@ export function customerSaved(customer: Customer, mode: Mode): ResultState {
   }
 }
 
-export function customerFailed(error: Error, mode: Mode): ResultState {
-  return {
-    ok: false,
-    title: mode === 'create' ? 'Gagal menambahkan pelanggan' : 'Gagal memperbarui pelanggan',
-    body: (
-      <>
-        <p className="font-medium">{error.message}</p>
-        <p className="mt-1 text-red-600/80">Data yang sudah diisi tidak hilang. Perbaiki lalu simpan lagi.</p>
-      </>
-    ),
-  }
-}
+export const saveFailed = (error: Error): ResultState => ({ ok: false, message: error.message })

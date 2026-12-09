@@ -1,17 +1,18 @@
 import { useState } from 'react'
 import type { OrderSummary } from '../../api/orders'
+import type { RpcResult } from '../../api/rpc'
 import { OrderForm } from './OrderForm'
 import { OrderSuccess } from './OrderSuccess'
 
 export default function KasirPage() {
-  const [created, setCreated] = useState<OrderSummary | null>(null)
+  const [created, setCreated] = useState<RpcResult<OrderSummary> | null>(null)
   const [formKey, setFormKey] = useState(0)
 
   return (
     <div className="mx-auto max-w-3xl">
       {created ? (
         <OrderSuccess
-          order={created}
+          result={created}
           onNew={() => {
             setCreated(null)
             setFormKey((k) => k + 1)

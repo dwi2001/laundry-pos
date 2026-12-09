@@ -2,6 +2,7 @@ import { getSupabase } from '../lib/supabase'
 import type { Tables } from '../lib/database.types'
 import { normalizePhone } from '../lib/phone'
 import { toAppError } from './errors'
+import { callRpc, type RpcResult } from './rpc'
 
 export type Customer = Tables<'customers'>
 
@@ -11,8 +12,6 @@ export interface CustomerInput {
   address: string | null
   notes: string | null
 }
-
-const DUPLICATE = { duplicate: 'No. HP ini sudah terdaftar untuk pelanggan lain.' }
 
 /**
  * Bangun filter pencarian PostgREST: nama (ilike) atau no. HP (dinormalisasi ke 62…).
@@ -39,23 +38,13 @@ export async function searchCustomers(term: string, limit = 30): Promise<Custome
   return data
 }
 
-function clean(input: CustomerInput): CustomerInput {
-  return {
-    name: input.name.trim(),
-    phone: normalizePhone(input.phone),
-    address: input.address?.trim() || null,
-    notes: input.notes?.trim() || null,
-  }
-}
-
-export async function createCustomer(input: CustomerInput): Promise<Customer> {
-  const { data, error } = await getSupabase().from('customers').insert(clean(input)).select().single()
-  if (error) throw toAppError(error, DUPLICATE)
-  return data
-}
-
-export async function updateCustomer(id: string, input: CustomerInput): Promise<Customer> {
-  const { data, error } = await getSupabase().from('customers').update(clean(input)).eq('id', id).select().single()
-  if (error) throw toAppError(error, DUPLICATE)
-  return data
+/** Tambah (tanpa id) atau ubah pelanggan. Validasi, normalisasi no. HP & pesan ada di RPC save_customer. */
+export function saveCustomer(input: CustomerInput, id?: string): Promise<RpcResult<Customer>> {
+  return callRpc<Customer, 'save_customer'>('save_customer', {
+    p_id: id,
+    p_name: input.name,
+    p_phone: input.phone,
+    p_address: input.address ?? undefined,
+    p_notes: input.notes ?? undefined,
+  })
 }

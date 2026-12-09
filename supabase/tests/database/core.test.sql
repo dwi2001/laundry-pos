@@ -23,10 +23,10 @@ end $$;
 
 create or replace function tests.items_basic() returns jsonb language sql as $$
   select jsonb_build_array(
-    jsonb_build_object('item_type', 'Sneakers', 'services', jsonb_build_array(
+    jsonb_build_object('item_type', 'Sneakers', 'condition_agreed', true, 'services', jsonb_build_array(
       jsonb_build_object('service_id', (select id from public.services where code = 'S02')),
       jsonb_build_object('service_id', (select id from public.services where code = 'S04')))),
-    jsonb_build_object('item_type', 'Tas', 'services', jsonb_build_array(
+    jsonb_build_object('item_type', 'Tas', 'condition_agreed', true, 'services', jsonb_build_array(
       jsonb_build_object('service_id', (select id from public.services where code = 'T03')))))
 $$;
 
@@ -53,10 +53,11 @@ select lives_ok($$ update public.services set price = 55000 where code = 'S02' $
 -- ========== KASIR ==========
 select tests.login('aaaaaaaa-0000-0000-0000-000000000002');
 
+-- create_order mengembalikan { message, data: order_summaries }
 create table tests.t_order as
-  select * from public.create_order(
+  select * from jsonb_populate_record(null::public.order_summaries, public.create_order(
     'cccccccc-0000-0000-0000-000000000002', tests.items_basic(),
-    p_payment => '{"type":"dp","method":"cash","amount":50000}');
+    p_payment => '{"method":"cash","amount":50000}') -> 'data');
 grant select on tests.t_order to anon, authenticated;
 
 select matches((select order_number from tests.t_order), '^LS-[0-9]{6}-[0-9]{3}$', 'format nomor nota LS-YYMMDD-NNN');
@@ -76,11 +77,11 @@ select is((select count(*)::int from public.status_logs sl join public.order_ite
            where oi.order_id = (select id from tests.t_order)), 2, 'status_logs awal tercatat per item');
 
 create table tests.t_express as
-  select * from public.create_order(
+  select * from jsonb_populate_record(null::public.order_summaries, public.create_order(
     'cccccccc-0000-0000-0000-000000000002',
-    jsonb_build_array(jsonb_build_object('item_type', 'Sneakers', 'services', jsonb_build_array(
+    jsonb_build_array(jsonb_build_object('item_type', 'Sneakers', 'condition_agreed', true, 'services', jsonb_build_array(
       jsonb_build_object('service_id', (select id from public.services where code = 'S02'))))),
-    p_is_express => true);
+    p_is_express => true) -> 'data');
 select is(
   (select line_total from public.order_item_services ois
      join public.order_items oi on oi.id = ois.order_item_id
