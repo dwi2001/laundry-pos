@@ -66,14 +66,30 @@ View `order_summaries`: subtotal, total, dibayar, sisa, `order_status`, `payment
 
 ```
 src/
-  app/          router & providers
-  api/          SEMUA akses data (Supabase/R2) — komponen tidak memanggil supabase langsung
-  components/   komponen bersama (layout, UI)
-  features/     per fitur: auth, kasir, antrean, dashboard, master, status (publik)
-  lib/          util (supabase client, phone, dll.)
-supabase/       config + migrations + seed
-wrangler.jsonc      konfigurasi deploy Cloudflare (SPA fallback)
+  main.tsx · index.css · env.d.ts
+  app/                App.tsx · providers.tsx · router.tsx
+  api/                SEMUA akses data (Supabase) + unit test-nya — komponen tidak memanggil supabase langsung
+  components/
+    layout/           AppLayout · FullScreenMessage · Placeholder
+    ui/               komponen dasar tanpa logika bisnis (Button, Card, Field, Modal, InfoList, SegmentedTabs…)
+                      + styles.ts (buttonClass, cardClass, inputClass)
+    customer/         komponen domain pelanggan dipakai ≥2 fitur (CustomerForm, customerResult)
+    payment/          komponen domain pembayaran dipakai ≥2 fitur (MethodPicker)
+  features/<fitur>/   halaman + komponen khusus fitur: auth, kasir, order, antrean, dashboard, master, status
+  lib/                fungsi & konstanta murni: format, labels, pricing, search, phone, supabase client, database.types
+  tests/integration/  test ke Supabase lokal (pnpm test:integration)
+supabase/             config + migrations + seed + tests (pgTAP)
+wrangler.jsonc        konfigurasi deploy Cloudflare (SPA fallback)
 ```
+
+Aturan:
+- **Struktur per fitur, bukan atomic design.** Komponen lahir di folder fiturnya; dipindah ke
+  `components/<domain>/` (atau `components/ui/` jika tanpa logika bisnis) baru saat **fitur kedua** membutuhkannya.
+- **Label tampilan enum** (status, metode bayar, kategori) hanya di `lib/labels.ts`.
+- Unit test di samping file yang dites (`*.test.ts`); test ke database di `tests/integration/` dan `supabase/tests/`.
+- **Penulisan data lewat RPC** yang mengembalikan `{ message, data }`; pesan berhasil/gagal ditulis di
+  backend dan frontend menampilkannya apa adanya (`callRpc`, `ResultModal`). Baca data boleh langsung ke tabel/view.
+- Pesan di frontend hanya untuk kasus tanpa respons backend (koneksi putus, sesi habis) dan validasi form ringan.
 
 ## Deploy (Cloudflare Workers — static assets)
 

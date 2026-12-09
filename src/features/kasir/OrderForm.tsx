@@ -1,22 +1,23 @@
 import { useMemo, useState } from 'react'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
-import { createOrder, getStoreSettings, METHOD_LABEL, type OrderSummary, type PaymentMethod } from '../../api/orders'
+import { createOrder, getStoreSettings, type OrderSummary } from '../../api/orders'
 import type { RpcResult } from '../../api/rpc'
 import { listServices } from '../../api/services'
+import { MethodPicker } from '../../components/payment/MethodPicker'
 import { Alert } from '../../components/ui/Alert'
 import { Button } from '../../components/ui/Button'
-import { inputClass } from '../../components/ui/styles'
-import { formatRupiah } from '../../lib/format'
-import { addDaysInZone, formatDate } from '../../lib/pricing'
+import { FieldError } from '../../components/ui/Field'
+import { Card } from '../../components/ui/Card'
+import { Loading } from '../../components/ui/Loading'
+import { inputSmClass } from '../../components/ui/styles'
+import { formatDate, formatRupiah } from '../../lib/format'
+import { addDaysInZone } from '../../lib/pricing'
 import { CustomerPicker } from './CustomerPicker'
 import { ItemCard } from './ItemCard'
 import {
   emptyDraft, firstItemWithError, ITEM_TYPES, newItem, parseAmount, quoteDraft, toNewOrder, validateDraft,
   type DraftErrors, type DraftItem, type OrderDraft,
 } from './orderDraft'
-
-const sectionClass = 'rounded-xl border border-slate-200 bg-white p-4'
-const compactInput = inputClass.replace('px-3 py-2.5', 'px-2.5 py-2')
 
 export function OrderForm({ onCreated }: { onCreated: (result: RpcResult<OrderSummary>) => void }) {
   const queryClient = useQueryClient()
@@ -79,7 +80,7 @@ export function OrderForm({ onCreated }: { onCreated: (result: RpcResult<OrderSu
   }
 
   if (servicesQuery.error) return <Alert>{servicesQuery.error.message}</Alert>
-  if (servicesQuery.isPending) return <p className="text-sm text-slate-500">Memuat layanan…</p>
+  if (servicesQuery.isPending) return <Loading label="Memuat layanan…" />
   if (services.length === 0) {
     return <Alert tone="info">Belum ada layanan aktif. Tambahkan dulu di menu Master → Layanan & Harga.</Alert>
   }
@@ -91,12 +92,12 @@ export function OrderForm({ onCreated }: { onCreated: (result: RpcResult<OrderSu
 
   return (
     <form onSubmit={submit} noValidate className="space-y-3 pb-28">
-      <section className={sectionClass}>
+      <Card as="section">
         <label htmlFor="customer-search" className="mb-2 block font-semibold">
           Pelanggan
         </label>
         <CustomerPicker value={draft.customer} onChange={(customer) => set({ customer })} error={errors.customer} />
-      </section>
+      </Card>
 
       {draft.items.map((item, i) => (
         <ItemCard
@@ -123,7 +124,7 @@ export function OrderForm({ onCreated }: { onCreated: (result: RpcResult<OrderSu
         + Tambah barang
       </Button>
 
-      <section className={`${sectionClass} space-y-3`}>
+      <Card as="section" className="space-y-3">
         <p className="font-semibold">Pembayaran</p>
         <label className="flex items-center gap-2 rounded-lg bg-slate-50 px-3 py-2">
           <input
@@ -149,7 +150,7 @@ export function OrderForm({ onCreated }: { onCreated: (result: RpcResult<OrderSu
               onChange={(e) => set({ discount: e.target.value })}
               placeholder="0"
               aria-invalid={!!errors.discount}
-              className={compactInput}
+              className={inputSmClass}
             />
             <FieldError message={errors.discount} />
           </div>
@@ -174,43 +175,21 @@ export function OrderForm({ onCreated }: { onCreated: (result: RpcResult<OrderSu
               onChange={(e) => set({ payAmount: e.target.value })}
               placeholder="0 = bayar nanti"
               aria-invalid={!!errors.payAmount}
-              className={compactInput}
+              className={inputSmClass}
             />
             <FieldError message={errors.payAmount} />
           </div>
         </div>
-        <fieldset>
-          <legend className="sr-only">Metode bayar</legend>
-          <div className="flex gap-2">
-            {(Object.keys(METHOD_LABEL) as PaymentMethod[]).map((m) => (
-              <label
-                key={m}
-                className={`relative flex-1 cursor-pointer rounded-lg border px-2 py-2 text-center text-sm font-medium ${
-                  draft.payMethod === m ? 'border-brand bg-brand/10 text-brand' : 'border-slate-300 text-slate-700'
-                }`}
-              >
-                <input
-                  type="radio"
-                  name="pay-method"
-                  value={m}
-                  checked={draft.payMethod === m}
-                  onChange={() => set({ payMethod: m })}
-                  className="sr-only"
-                />
-                {METHOD_LABEL[m]}
-              </label>
-            ))}
-          </div>
-        </fieldset>
+        <MethodPicker name="pay-method" value={draft.payMethod} onChange={(payMethod) => set({ payMethod })} />
         <input
           id="notes"
           aria-label="Catatan order"
           value={draft.notes}
           onChange={(e) => set({ notes: e.target.value })}
           placeholder="Catatan order (opsional)"
-          className={compactInput}
+          className={inputSmClass}
         />
-      </section>
+      </Card>
 
       <div className="fixed inset-x-0 bottom-0 z-10 border-t border-slate-200 bg-white/95 px-4 py-2.5 shadow-[0_-4px_12px_rgba(0,0,0,0.05)] backdrop-blur">
         <div className="mx-auto max-w-3xl">
@@ -235,14 +214,5 @@ export function OrderForm({ onCreated }: { onCreated: (result: RpcResult<OrderSu
         </div>
       </div>
     </form>
-  )
-}
-
-function FieldError({ message }: { message?: string }) {
-  if (!message) return null
-  return (
-    <p data-field-error className="mt-1 text-sm text-red-600">
-      {message}
-    </p>
   )
 }

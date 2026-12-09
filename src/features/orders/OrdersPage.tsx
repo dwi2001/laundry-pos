@@ -5,9 +5,11 @@ import { listOrders, ORDER_FILTER_LABEL, type OrderFilter } from '../../api/orde
 import { Alert } from '../../components/ui/Alert'
 import { Badge } from '../../components/ui/Badge'
 import { inputClass } from '../../components/ui/styles'
-import { formatDateTime, formatRupiah } from '../../lib/format'
-import { formatDate } from '../../lib/pricing'
-import { ORDER_STATUS_LABEL, PAYMENT_STATUS_LABEL, STATUS_TONE } from './labels'
+import { formatDate, formatDateTime, formatRupiah } from '../../lib/format'
+import { ORDER_STATUS_LABEL, PAYMENT_STATUS_LABEL, STATUS_TONE } from '../../lib/labels'
+import { EmptyState } from '../../components/ui/EmptyState'
+import { Loading } from '../../components/ui/Loading'
+import { ButtonLink } from '../../components/ui/Button'
 
 const FILTERS = Object.keys(ORDER_FILTER_LABEL) as OrderFilter[]
 
@@ -37,9 +39,9 @@ export default function OrdersPage() {
     <div className="mx-auto max-w-3xl">
       <div className="mb-3 flex items-center justify-between gap-2">
         <h1 className="text-xl font-semibold">Order</h1>
-        <Link to="/kasir" className="rounded-lg bg-brand px-3 py-1.5 text-sm font-medium text-white hover:bg-brand/90">
+        <ButtonLink to="/kasir" size="sm">
           + Order baru
-        </Link>
+        </ButtonLink>
       </div>
 
       <input
@@ -67,11 +69,11 @@ export default function OrdersPage() {
       </div>
 
       {error && <Alert>{error.message}</Alert>}
-      {isPending && <p className="text-sm text-slate-500">Memuat…</p>}
+      {isPending && <Loading />}
       {data && data.length === 0 && (
-        <p className="rounded-lg border border-dashed border-slate-300 p-6 text-center text-sm text-slate-500">
+        <EmptyState>
           {deferredTerm || filter !== 'all' ? 'Tidak ada order yang cocok.' : 'Belum ada order.'}
-        </p>
+        </EmptyState>
       )}
 
       <ul className={`space-y-2 ${isFetching ? 'opacity-70' : ''}`}>

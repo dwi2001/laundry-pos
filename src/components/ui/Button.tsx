@@ -1,25 +1,31 @@
-import type { ButtonHTMLAttributes } from 'react'
+import type { AnchorHTMLAttributes, ButtonHTMLAttributes } from 'react'
+import { Link, type LinkProps } from 'react-router'
+import { waLink } from '../../lib/format'
+import { buttonClass, type ButtonStyle as Style } from './styles'
 
-type Variant = 'primary' | 'secondary' | 'ghost' | 'danger'
-
-const VARIANTS: Record<Variant, string> = {
-  primary: 'bg-brand text-white hover:bg-brand/90',
-  secondary: 'border border-slate-300 bg-white text-slate-700 hover:bg-slate-50',
-  ghost: 'text-brand hover:bg-brand/10',
-  danger: 'bg-red-600 text-white hover:bg-red-700',
+export function Button({ variant, size, className, type = 'button', ...rest }: Style & ButtonHTMLAttributes<HTMLButtonElement>) {
+  return <button type={type} className={buttonClass({ variant, size, className })} {...rest} />
 }
 
-interface Props extends ButtonHTMLAttributes<HTMLButtonElement> {
-  variant?: Variant
-  size?: 'sm' | 'md'
+/** Link internal (react-router) yang tampil seperti tombol. */
+export function ButtonLink({ variant, size, className, ...rest }: Style & LinkProps) {
+  return <Link className={buttonClass({ variant, size, className })} {...rest} />
 }
 
-export function Button({ variant = 'primary', size = 'md', className = '', type = 'button', ...rest }: Props) {
-  const sizing = size === 'sm' ? 'px-3 py-1.5 text-sm' : 'px-4 py-2.5'
+/** Tombol hijau yang membuka chat WhatsApp (wa.me) di tab baru. */
+export function WhatsAppButton({
+  phone,
+  text,
+  size,
+  className,
+  ...rest
+}: { phone: string; text?: string } & Omit<Style, 'variant'> & AnchorHTMLAttributes<HTMLAnchorElement>) {
   return (
-    <button
-      type={type}
-      className={`inline-flex items-center justify-center gap-1.5 rounded-lg font-medium disabled:cursor-not-allowed disabled:opacity-60 ${sizing} ${VARIANTS[variant]} ${className}`}
+    <a
+      href={waLink(phone, text)}
+      target="_blank"
+      rel="noreferrer"
+      className={buttonClass({ variant: 'success', size, className })}
       {...rest}
     />
   )

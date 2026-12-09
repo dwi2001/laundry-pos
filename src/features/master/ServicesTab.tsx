@@ -1,13 +1,16 @@
 import { useState } from 'react'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
-import { CATEGORY_LABEL, listServices, saveService, type Service, type ServiceInput } from '../../api/services'
+import { listServices, saveService, type Service, type ServiceInput } from '../../api/services'
 import { Alert } from '../../components/ui/Alert'
 import { Button } from '../../components/ui/Button'
 import { Modal } from '../../components/ui/Modal'
-import { ResultModal, type ResultState } from '../../components/ui/ResultModal'
+import { ResultModal } from '../../components/ui/ResultModal'
+import { errorResult, okResult, type ResultState } from '../../components/ui/result'
 import { formatRupiah } from '../../lib/format'
-import { saveFailed } from './customerResult'
 import { ServiceForm } from './ServiceForm'
+import { EmptyState } from '../../components/ui/EmptyState'
+import { Loading } from '../../components/ui/Loading'
+import { CATEGORY_LABEL } from '../../lib/labels'
 
 export function ServicesTab({ canEdit }: { canEdit: boolean }) {
   const queryClient = useQueryClient()
@@ -24,10 +27,10 @@ export function ServicesTab({ canEdit }: { canEdit: boolean }) {
     onSuccess: ({ message, data }) => {
       void queryClient.invalidateQueries({ queryKey: ['services'] })
       setEditing(null)
-      setResult({ ok: true, message, details: `${data.code} · ${data.name} · ${formatRupiah(data.price)}` })
+      setResult(okResult(message, `${data.code} · ${data.name} · ${formatRupiah(data.price)}`))
     },
     // Form tetap terbuka di belakang modal gagal, isian tidak hilang.
-    onError: (err) => setResult(saveFailed(err)),
+    onError: (err) => setResult(errorResult(err)),
   })
 
   const close = () => {
@@ -45,11 +48,11 @@ export function ServicesTab({ canEdit }: { canEdit: boolean }) {
       </div>
 
       {error && <Alert>{error.message}</Alert>}
-      {isPending && <p className="text-sm text-slate-500">Memuat…</p>}
+      {isPending && <Loading />}
       {data && data.length === 0 && (
-        <p className="rounded-lg border border-dashed border-slate-300 p-6 text-center text-sm text-slate-500">
+        <EmptyState>
           Belum ada layanan.{canEdit && ' Klik "+ Layanan" untuk menambah.'}
-        </p>
+        </EmptyState>
       )}
 
       <ul className="divide-y divide-slate-200 overflow-hidden rounded-xl border border-slate-200 bg-white">

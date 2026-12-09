@@ -1,5 +1,5 @@
 import { createBrowserRouter, Navigate } from 'react-router'
-import { AppLayout } from '../components/AppLayout'
+import { AppLayout } from '../components/layout/AppLayout'
 import { HomeRedirect, RequireAuth, RequireRole } from '../features/auth/guards'
 import { rolesFor } from '../features/auth/roles'
 import LoginPage from '../features/auth/LoginPage'

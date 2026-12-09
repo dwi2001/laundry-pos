@@ -6,12 +6,6 @@ import { callRpc, type RpcResult } from './rpc'
 export type Service = Tables<'services'>
 export type ServiceCategory = Enums<'service_category'>
 
-export const CATEGORY_LABEL: Record<ServiceCategory, string> = {
-  shoe: 'Sepatu',
-  bag: 'Tas',
-  other: 'Lainnya',
-}
-
 export interface ServiceInput {
   code: string
   name: string

@@ -47,11 +47,3 @@ export function addDaysInZone(days: number, timeZone = 'Asia/Jakarta', now = new
   d.setUTCDate(d.getUTCDate() + days)
   return d.toISOString().slice(0, 10)
 }
-
-/** "2026-12-12" → "Sab, 12 Des 2026" */
-export function formatDate(isoDate: string | null | undefined): string {
-  if (!isoDate) return '-'
-  return new Intl.DateTimeFormat('id-ID', {
-    weekday: 'short', day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC',
-  }).format(new Date(`${isoDate.slice(0, 10)}T00:00:00Z`))
-}

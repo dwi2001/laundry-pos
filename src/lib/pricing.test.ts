@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { addDaysInZone, formatDate, lineTotal, quoteOrder, serviceDays } from './pricing'
+import { addDaysInZone, lineTotal, quoteOrder, serviceDays } from './pricing'
 
 const S02 = { price: 55000, estimated_days: 3 }
 const S04 = { price: 75000, estimated_days: 4 }
@@ -39,10 +39,5 @@ describe('pricing (harus sama dengan create_order di database)', () => {
     // 2026-12-09 18:30 UTC = 2026-12-10 01:30 WIB
     expect(addDaysInZone(3, 'Asia/Jakarta', new Date('2026-12-09T18:30:00Z'))).toBe('2026-12-13')
     expect(addDaysInZone(0, 'Asia/Jakarta', new Date('2026-12-09T10:00:00Z'))).toBe('2026-12-09')
-  })
-
-  it('format tanggal Indonesia', () => {
-    expect(formatDate('2026-12-12')).toMatch(/12 Des 2026/)
-    expect(formatDate(null)).toBe('-')
   })
 })

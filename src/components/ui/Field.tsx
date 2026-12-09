@@ -16,13 +16,17 @@ export function Field({ id, label, error, hint, children, className = '' }: Prop
         {label}
       </label>
       {children}
-      {error ? (
-        <p id={`${id}-error`} className="mt-1 text-sm text-red-600">
-          {error}
-        </p>
-      ) : hint ? (
-        <p className="mt-1 text-xs text-slate-500">{hint}</p>
-      ) : null}
+      {error ? <FieldError id={`${id}-error`} message={error} /> : hint ? <p className="mt-1 text-xs text-slate-500">{hint}</p> : null}
     </div>
+  )
+}
+
+/** Pesan error di bawah isian. data-field-error dipakai untuk scroll ke error pertama. */
+export function FieldError({ id, message }: { id?: string; message?: string }) {
+  if (!message) return null
+  return (
+    <p id={id} data-field-error className="mt-1 text-sm text-red-600">
+      {message}
+    </p>
   )
 }

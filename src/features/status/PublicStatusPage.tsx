@@ -1,10 +1,14 @@
 import { useQuery } from '@tanstack/react-query'
 import { useParams } from 'react-router'
 import { getPublicStatus } from '../../api/publicStatus'
+import { Alert } from '../../components/ui/Alert'
 import { Badge } from '../../components/ui/Badge'
-import { formatDateTime, formatRupiah, waLink } from '../../lib/format'
-import { formatDate } from '../../lib/pricing'
-import { ITEM_STATUS_LABEL, STATUS_TONE } from '../orders/labels'
+import { WhatsAppButton } from '../../components/ui/Button'
+import { Card } from '../../components/ui/Card'
+import { InfoList } from '../../components/ui/InfoList'
+import { Loading } from '../../components/ui/Loading'
+import { formatDate, formatDateTime, formatRupiah } from '../../lib/format'
+import { ITEM_STATUS_LABEL, STATUS_TONE } from '../../lib/labels'
 
 /** Halaman publik untuk pelanggan (tanpa login), dibuka dari link di nota WA. */
 export default function PublicStatusPage() {
@@ -18,13 +22,13 @@ export default function PublicStatusPage() {
   return (
     <div className="min-h-full bg-slate-50 px-4 py-6 text-slate-900">
       <div className="mx-auto max-w-md space-y-3">
-        {isPending && <p className="text-center text-sm text-slate-500">Memuat status pesanan…</p>}
-        {error && <p className="rounded-lg bg-red-50 px-3 py-2 text-sm text-red-700">{error.message}</p>}
+        {isPending && <Loading label="Memuat status pesanan…" className="text-center" />}
+        {error && <Alert>{error.message}</Alert>}
         {data === null && (
-          <div className="rounded-xl border border-slate-200 bg-white p-6 text-center">
+          <Card padding="lg" className="text-center">
             <p className="font-semibold">Pesanan tidak ditemukan</p>
             <p className="mt-1 text-sm text-slate-500">Periksa kembali link dari nota WhatsApp Anda.</p>
-          </div>
+          </Card>
         )}
         {data && (
           <>
@@ -39,7 +43,7 @@ export default function PublicStatusPage() {
 
             <ul className="space-y-2">
               {data.items.map((item) => (
-                <li key={item.tag_code} className="rounded-xl border border-slate-200 bg-white p-4">
+                <Card as="li" key={item.tag_code}>
                   <div className="flex items-start justify-between gap-2">
                     <div className="min-w-0">
                       <p className="font-mono text-xs text-slate-500">{item.tag_code}</p>
@@ -48,28 +52,31 @@ export default function PublicStatusPage() {
                     </div>
                     <Badge tone={STATUS_TONE[item.status]}>{ITEM_STATUS_LABEL[item.status]}</Badge>
                   </div>
-                </li>
+                </Card>
               ))}
             </ul>
 
-            <dl className="space-y-1 rounded-xl border border-slate-200 bg-white p-4 text-sm">
-              <div className="flex justify-between"><dt className="text-slate-500">Total</dt><dd>{formatRupiah(data.total)}</dd></div>
-              <div className="flex justify-between"><dt className="text-slate-500">Dibayar</dt><dd>{formatRupiah(data.paid)}</dd></div>
-              <div className="flex justify-between font-semibold">
-                <dt>{data.balance > 0 ? 'Sisa tagihan' : 'Status'}</dt>
-                <dd>{data.balance > 0 ? formatRupiah(data.balance) : 'Lunas'}</dd>
-              </div>
-            </dl>
+            <Card>
+              <InfoList
+                className="text-sm"
+                items={[
+                  { label: 'Total', value: formatRupiah(data.total) },
+                  { label: 'Dibayar', value: formatRupiah(data.paid) },
+                  data.balance > 0
+                    ? { label: 'Sisa tagihan', value: formatRupiah(data.balance), strong: true }
+                    : { label: 'Status', value: 'Lunas', strong: true },
+                ]}
+              />
+            </Card>
 
             {data.store_phone && (
-              <a
-                href={waLink(data.store_phone, `Halo, saya mau tanya pesanan ${data.order_number}`)}
-                target="_blank"
-                rel="noreferrer"
-                className="block rounded-lg bg-emerald-600 px-4 py-2.5 text-center font-medium text-white hover:bg-emerald-700"
+              <WhatsAppButton
+                phone={data.store_phone}
+                text={`Halo, saya mau tanya pesanan ${data.order_number}`}
+                className="w-full"
               >
                 Tanya via WhatsApp
-              </a>
+              </WhatsAppButton>
             )}
           </>
         )}

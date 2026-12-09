@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { formatPhone, formatRupiah, waLink } from './format'
+import { formatDate, formatPhone, formatRupiah, waLink } from './format'
 
 describe('formatRupiah', () => {
   it('format ribuan Indonesia', () => {
@@ -19,5 +19,12 @@ describe('formatPhone', () => {
 describe('waLink', () => {
   it('encode pesan', () => {
     expect(waLink('6281234567890', 'Halo, #1 & 50%')).toBe('https://wa.me/6281234567890?text=Halo%2C%20%231%20%26%2050%25')
+  })
+})
+
+describe('formatDate', () => {
+  it('format tanggal Indonesia', () => {
+    expect(formatDate('2026-12-12')).toMatch(/12 Des 2026/)
+    expect(formatDate(null)).toBe('-')
   })
 })

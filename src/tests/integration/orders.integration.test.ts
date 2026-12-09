@@ -1,11 +1,11 @@
 // Integration test ke Supabase LOKAL. Jalankan: pnpm test:integration (butuh pnpm db:start + seed).
 import { afterAll, describe, expect, it } from 'vitest'
-import { signInWithPassword, signOut } from './auth'
-import { searchCustomers } from './customers'
-import { addPayment, createOrder, getOrderDetail, getStoreSettings, listOrders } from './orders'
-import { getPublicStatus } from './publicStatus'
-import { listServices } from './services'
-import { quoteOrder } from '../lib/pricing'
+import { signInWithPassword, signOut } from '../../api/auth'
+import { searchCustomers } from '../../api/customers'
+import { addPayment, createOrder, getOrderDetail, getStoreSettings, listOrders } from '../../api/orders'
+import { getPublicStatus } from '../../api/publicStatus'
+import { listServices } from '../../api/services'
+import { quoteOrder } from '../../lib/pricing'
 
 const run = import.meta.env.RUN_INTEGRATION === '1'
 

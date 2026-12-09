@@ -11,12 +11,6 @@ export type PaymentType = Enums<'payment_type'>
 export type ItemStatus = Enums<'item_status'>
 export type OrderItem = Tables<'order_items'> & { order_item_services: Tables<'order_item_services'>[] }
 
-export const METHOD_LABEL: Record<PaymentMethod, string> = {
-  cash: 'Tunai',
-  transfer: 'Transfer',
-  qris: 'QRIS',
-}
-
 export interface StoreSettings {
   name: string
   phone: string | null

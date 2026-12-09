@@ -1,4 +1,6 @@
-import type { ItemStatus, PaymentType } from '../../api/orders'
+// Label tampilan (bahasa Indonesia) untuk nilai enum database; dipakai lintas fitur.
+import type { ItemStatus, PaymentMethod, PaymentType } from '../api/orders'
+import type { ServiceCategory } from '../api/services'
 
 export const ITEM_STATUS_LABEL: Record<ItemStatus, string> = {
   queued: 'Antre',
@@ -43,4 +45,16 @@ export const STATUS_TONE: Record<string, string> = {
   paid: 'bg-emerald-100 text-emerald-800',
   partial: 'bg-amber-100 text-amber-800',
   unpaid: 'bg-red-100 text-red-700',
+}
+
+export const CATEGORY_LABEL: Record<ServiceCategory, string> = {
+  shoe: 'Sepatu',
+  bag: 'Tas',
+  other: 'Lainnya',
+}
+
+export const METHOD_LABEL: Record<PaymentMethod, string> = {
+  cash: 'Tunai',
+  transfer: 'Transfer',
+  qris: 'QRIS',
 }

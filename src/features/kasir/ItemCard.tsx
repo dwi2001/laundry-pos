@@ -1,9 +1,12 @@
 import { useState } from 'react'
-import { CATEGORY_LABEL, type Service, type ServiceCategory } from '../../api/services'
-import { inputClass } from '../../components/ui/styles'
+import { type Service, type ServiceCategory } from '../../api/services'
+import { FieldError } from '../../components/ui/Field'
+import { inputSmClass } from '../../components/ui/styles'
 import { formatRupiah } from '../../lib/format'
 import { lineTotal, serviceDays } from '../../lib/pricing'
 import { guessCategory, itemLetter, type DraftErrors, type DraftItem } from './orderDraft'
+import { SegmentedTabs } from '../../components/ui/SegmentedTabs'
+import { CATEGORY_LABEL } from '../../lib/labels'
 
 interface Props {
   index: number
@@ -18,8 +21,6 @@ interface Props {
   onChange: (patch: Partial<DraftItem>) => void
   onRemove: () => void
 }
-
-const smallInput = inputClass.replace('px-3 py-2.5', 'px-2.5 py-2')
 
 export function ItemCard(props: Props) {
   const { index, item, services, isExpress, expressRate, errors, expanded, canRemove, onExpand, onRemove } = props
@@ -75,7 +76,7 @@ export function ItemCard(props: Props) {
           value={item.initial_condition}
           onChange={(e) => props.onChange({ initial_condition: e.target.value })}
           placeholder="Noda, sobek, sol lepas, dll."
-          className={smallInput}
+          className={inputSmClass}
         />
         <label className="mt-2 flex items-start gap-2 text-sm">
           <input
@@ -109,7 +110,7 @@ function ItemFields({ index, item, errors, onChange }: Props) {
           placeholder="mis. Sneakers, Tas Ransel"
           aria-invalid={!!typeError}
           autoComplete="off"
-          className={smallInput}
+          className={inputSmClass}
         />
         <FieldError message={typeError} />
       </div>
@@ -130,7 +131,7 @@ function ItemFields({ index, item, errors, onChange }: Props) {
               value={item[field]}
               onChange={(e) => onChange({ [field]: e.target.value })}
               autoComplete="off"
-              className={smallInput}
+              className={inputSmClass}
             />
           </div>
         ))}
@@ -162,25 +163,13 @@ function ServicePicker({ index, item, services, isExpress, errors, onChange, rat
     <div className="mt-4">
       <p className="mb-1 text-sm font-medium text-slate-700">Layanan</p>
       {categories.length > 1 && (
-        <div role="tablist" className="mb-2 flex gap-1 rounded-lg bg-slate-100 p-1">
-          {categories.map((c) => (
-            <button
-              key={c}
-              type="button"
-              role="tab"
-              aria-selected={tab === c}
-              onClick={() => setManualTab(c)}
-              className={`flex-1 rounded-md px-2 py-1.5 text-sm font-medium ${
-                tab === c ? 'bg-white text-slate-900 shadow-sm' : 'text-slate-600'
-              }`}
-            >
-              {CATEGORY_LABEL[c]}
-              {countIn(c) > 0 && (
-                <span className="ml-1 rounded-full bg-brand px-1.5 text-xs text-white">{countIn(c)}</span>
-              )}
-            </button>
-          ))}
-        </div>
+        <SegmentedTabs
+          size="sm"
+          className="mb-2"
+          options={categories.map((c) => ({ value: c, label: CATEGORY_LABEL[c], badge: countIn(c) }))}
+          value={tab}
+          onChange={setManualTab}
+        />
       )}
       <div className="grid grid-cols-2 gap-2">
         {services
@@ -207,14 +196,5 @@ function ServicePicker({ index, item, services, isExpress, errors, onChange, rat
       </div>
       <FieldError message={error} />
     </div>
-  )
-}
-
-function FieldError({ message }: { message?: string }) {
-  if (!message) return null
-  return (
-    <p data-field-error className="mt-1 text-sm text-red-600">
-      {message}
-    </p>
   )
 }

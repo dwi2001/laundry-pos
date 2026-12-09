@@ -4,11 +4,15 @@ import { saveCustomer, searchCustomers, type Customer, type CustomerInput } from
 import { Alert } from '../../components/ui/Alert'
 import { Button } from '../../components/ui/Button'
 import { Modal } from '../../components/ui/Modal'
-import { ResultModal, type ResultState } from '../../components/ui/ResultModal'
+import { ResultModal } from '../../components/ui/ResultModal'
+import type { ResultState } from '../../components/ui/result'
 import { inputClass } from '../../components/ui/styles'
 import { formatPhone, waLink } from '../../lib/format'
-import { CustomerForm } from './CustomerForm'
-import { customerSaved, saveFailed } from './customerResult'
+import { CustomerForm } from '../../components/customer/CustomerForm'
+import { customerSaved } from '../../components/customer/customerResult'
+import { errorResult } from '../../components/ui/result'
+import { EmptyState } from '../../components/ui/EmptyState'
+import { Loading } from '../../components/ui/Loading'
 
 export function CustomersTab() {
   const queryClient = useQueryClient()
@@ -31,7 +35,7 @@ export function CustomersTab() {
       setResult(customerSaved(result))
     },
     // Form tetap terbuka di belakang modal gagal, isian tidak hilang.
-    onError: (err) => setResult(saveFailed(err)),
+    onError: (err) => setResult(errorResult(err)),
   })
 
   const close = () => {
@@ -56,11 +60,11 @@ export function CustomersTab() {
       </div>
 
       {error && <Alert>{error.message}</Alert>}
-      {isPending && <p className="text-sm text-slate-500">Memuat…</p>}
+      {isPending && <Loading />}
       {data && data.length === 0 && (
-        <p className="rounded-lg border border-dashed border-slate-300 p-6 text-center text-sm text-slate-500">
+        <EmptyState>
           {deferredTerm ? `Tidak ada pelanggan untuk "${deferredTerm}".` : 'Belum ada pelanggan.'}
-        </p>
+        </EmptyState>
       )}
 
       <ul

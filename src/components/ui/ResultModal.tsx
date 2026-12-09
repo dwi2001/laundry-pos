@@ -1,14 +1,8 @@
-import type { ReactNode } from 'react'
 import { Button } from './Button'
 import { Modal } from './Modal'
+import type { ResultState } from './result'
 
-export interface ResultState {
-  ok: boolean
-  /** Pesan dari backend (RpcResult.message atau Error.message), ditampilkan apa adanya. */
-  message: string
-  /** Rincian tambahan opsional, mis. data yang baru tersimpan. */
-  details?: ReactNode
-}
+export type { ResultState }
 
 /** Modal hasil aksi ke server (berhasil / gagal). */
 export function ResultModal({ result, onClose }: { result: ResultState | null; onClose: () => void }) {

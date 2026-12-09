@@ -1,9 +1,8 @@
-import { Link } from 'react-router'
 import type { OrderSummary } from '../../api/orders'
 import type { RpcResult } from '../../api/rpc'
-import { Button } from '../../components/ui/Button'
-import { formatPhone, formatRupiah } from '../../lib/format'
-import { formatDate } from '../../lib/pricing'
+import { Button, ButtonLink } from '../../components/ui/Button'
+import { formatDate, formatPhone, formatRupiah } from '../../lib/format'
+import { InfoList } from '../../components/ui/InfoList'
 
 const PAYMENT_LABEL: Record<string, string> = { paid: 'Lunas', partial: 'DP', unpaid: 'Belum bayar' }
 
@@ -25,24 +24,14 @@ export function OrderSuccess({ result, onNew }: { result: RpcResult<OrderSummary
       {order.payment_status && (
         <p className="mt-1 text-sm text-slate-600">Status bayar: {PAYMENT_LABEL[order.payment_status] ?? order.payment_status}</p>
       )}
-      <dl className="mt-4 divide-y divide-slate-100 text-sm">
-        {rows.map(([k, v]) => (
-          <div key={k} className="flex justify-between gap-4 py-2">
-            <dt className="text-slate-500">{k}</dt>
-            <dd className="text-right font-medium">{v}</dd>
-          </div>
-        ))}
-      </dl>
+      <InfoList variant="divided" className="mt-4 text-sm" items={rows.map(([label, value]) => ({ label, value }))} />
       <p className="mt-4 text-xs text-slate-500">
         Tulis kode tag ({order.order_number}-A, -B, …) di label tiap barang.
       </p>
       <div className="mt-4 grid gap-2 sm:grid-cols-2">
-        <Link
-          to={`/order/${order.id}`}
-          className="flex items-center justify-center rounded-lg bg-emerald-600 px-4 py-2.5 font-medium text-white hover:bg-emerald-700"
-        >
+        <ButtonLink to={`/order/${order.id}`} variant="success">
           Lihat nota & kirim WA
-        </Link>
+        </ButtonLink>
         <Button variant="secondary" onClick={onNew}>
           + Order baru
         </Button>

@@ -1,11 +1,13 @@
 import { useState } from 'react'
 import { useMutation } from '@tanstack/react-query'
-import { addPayment, METHOD_LABEL, type OrderSummary, type PaymentMethod } from '../../api/orders'
+import { addPayment, type OrderSummary, type PaymentMethod } from '../../api/orders'
 import type { RpcResult } from '../../api/rpc'
+import { MethodPicker } from '../../components/payment/MethodPicker'
 import { Button } from '../../components/ui/Button'
 import { Field } from '../../components/ui/Field'
 import { Modal } from '../../components/ui/Modal'
-import { ResultModal, type ResultState } from '../../components/ui/ResultModal'
+import { errorResult, type ResultState } from '../../components/ui/result'
+import { ResultModal } from '../../components/ui/ResultModal'
 import { inputClass } from '../../components/ui/styles'
 import { formatRupiah, parseAmount } from '../../lib/format'
 
@@ -31,7 +33,7 @@ export function PaymentModal({ mode, order, onClose, onSaved }: Props) {
       reset()
       onSaved(result)
     },
-    onError: (err) => setFailure({ ok: false, message: err.message }),
+    onError: (err) => setFailure(errorResult(err)),
   })
 
   function reset() {
@@ -78,22 +80,7 @@ export function PaymentModal({ mode, order, onClose, onSaved }: Props) {
               )}
             </div>
           </Field>
-          <fieldset>
-            <legend className="mb-1 block text-sm font-medium text-slate-700">Metode</legend>
-            <div className="flex gap-2">
-              {(Object.keys(METHOD_LABEL) as PaymentMethod[]).map((m) => (
-                <label
-                  key={m}
-                  className={`relative flex-1 cursor-pointer rounded-lg border px-3 py-2.5 text-center text-sm font-medium ${
-                    method === m ? 'border-brand bg-brand/10 text-brand' : 'border-slate-300 text-slate-700'
-                  }`}
-                >
-                  <input type="radio" name="pay-modal-method" value={m} checked={method === m} onChange={() => setMethod(m)} className="sr-only" />
-                  {METHOD_LABEL[m]}
-                </label>
-              ))}
-            </div>
-          </fieldset>
+          <MethodPicker name="pay-modal-method" value={method} onChange={setMethod} />
           <Field id="pay-modal-notes" label={isRefund ? 'Alasan refund' : 'Catatan (opsional)'}>
             <input id="pay-modal-notes" value={notes} onChange={(e) => setNotes(e.target.value)} className={inputClass} />
           </Field>

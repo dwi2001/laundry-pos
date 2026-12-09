@@ -2,6 +2,7 @@ import { useSearchParams } from 'react-router'
 import { useAuth } from '../auth/auth-context'
 import { CustomersTab } from './CustomersTab'
 import { ServicesTab } from './ServicesTab'
+import { SegmentedTabs } from '../../components/ui/SegmentedTabs'
 
 const TABS = [
   { id: 'layanan', label: 'Layanan & Harga' },
@@ -17,22 +18,12 @@ export default function MasterPage() {
   return (
     <div className="mx-auto max-w-3xl">
       <h1 className="mb-3 text-xl font-semibold">Master Data</h1>
-      <div role="tablist" className="mb-4 flex gap-1 rounded-xl bg-slate-200/60 p-1">
-        {TABS.map((t) => (
-          <button
-            key={t.id}
-            role="tab"
-            type="button"
-            aria-selected={tab === t.id}
-            onClick={() => setParams({ tab: t.id }, { replace: true })}
-            className={`flex-1 rounded-lg px-3 py-2 text-sm font-medium ${
-              tab === t.id ? 'bg-white text-slate-900 shadow-sm' : 'text-slate-600 hover:text-slate-900'
-            }`}
-          >
-            {t.label}
-          </button>
-        ))}
-      </div>
+      <SegmentedTabs
+        className="mb-4"
+        options={TABS.map((t) => ({ value: t.id, label: t.label }))}
+        value={tab}
+        onChange={(id) => setParams({ tab: id }, { replace: true })}
+      />
       {tab === 'layanan' ? <ServicesTab canEdit={profile?.role === 'owner'} /> : <CustomersTab />}
     </div>
   )

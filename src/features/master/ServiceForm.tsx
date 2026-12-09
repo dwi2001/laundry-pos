@@ -1,11 +1,12 @@
 import { useForm } from 'react-hook-form'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { z } from 'zod'
-import { CATEGORY_LABEL, type Service, type ServiceInput } from '../../api/services'
+import { type Service, type ServiceInput } from '../../api/services'
 import { Alert } from '../../components/ui/Alert'
 import { Button } from '../../components/ui/Button'
 import { Field } from '../../components/ui/Field'
 import { inputClass } from '../../components/ui/styles'
+import { CATEGORY_LABEL } from '../../lib/labels'
 
 const schema = z.object({
   code: z

@@ -5,16 +5,13 @@ import { zodResolver } from '@hookform/resolvers/zod'
 import { z } from 'zod'
 import { useAuth } from './auth-context'
 import { homePathForRole, safeRedirect } from './roles'
+import { cardClass, inputClass } from '../../components/ui/styles'
 
 const schema = z.object({
   email: z.email('Format email tidak valid'),
   password: z.string().min(1, 'Password wajib diisi'),
 })
 type FormValues = z.infer<typeof schema>
-
-const inputClass =
-  'mt-1 block w-full rounded-lg border border-slate-300 px-3 py-2.5 text-base outline-none ' +
-  'focus:border-brand focus:ring-2 focus:ring-brand/20 aria-invalid:border-red-500'
 
 export default function LoginPage() {
   const { status, profile, signIn } = useAuth()
@@ -57,7 +54,7 @@ export default function LoginPage() {
         <form
           onSubmit={onSubmit}
           noValidate
-          className="space-y-4 rounded-xl border border-slate-200 bg-white p-6 shadow-sm"
+          className={cardClass('lg', 'space-y-4 shadow-sm')}
         >
           {status === 'unconfigured' && (
             <p role="alert" className="rounded-lg bg-amber-50 px-3 py-2 text-sm text-amber-900">
@@ -82,7 +79,7 @@ export default function LoginPage() {
               autoCapitalize="none"
               aria-invalid={Boolean(errors.email)}
               aria-describedby={errors.email ? 'email-error' : undefined}
-              className={inputClass}
+              className={`${inputClass} mt-1`}
               {...register('email')}
             />
             {errors.email && (
@@ -103,7 +100,7 @@ export default function LoginPage() {
                 autoComplete="current-password"
                 aria-invalid={Boolean(errors.password)}
                 aria-describedby={errors.password ? 'password-error' : undefined}
-                className={`${inputClass} pr-20`}
+                className={`${inputClass} mt-1 pr-20`}
                 {...register('password')}
               />
               <button

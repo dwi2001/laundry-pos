@@ -1,19 +1,20 @@
 import { useState } from 'react'
 import { useQuery, useQueryClient } from '@tanstack/react-query'
 import { Link, useParams } from 'react-router'
-import { getOrderDetail, getStoreSettings, METHOD_LABEL } from '../../api/orders'
+import { getOrderDetail, getStoreSettings } from '../../api/orders'
 import { Alert } from '../../components/ui/Alert'
 import { Badge } from '../../components/ui/Badge'
-import { Button } from '../../components/ui/Button'
-import { ResultModal, type ResultState } from '../../components/ui/ResultModal'
-import { formatDateTime, formatPhone, formatRupiah, waLink } from '../../lib/format'
-import { formatDate } from '../../lib/pricing'
+import { Button, WhatsAppButton } from '../../components/ui/Button'
+import { Card } from '../../components/ui/Card'
+import { InfoList } from '../../components/ui/InfoList'
+import { Loading } from '../../components/ui/Loading'
+import { ResultModal } from '../../components/ui/ResultModal'
+import { okResult, type ResultState } from '../../components/ui/result'
+import { formatDate, formatDateTime, formatPhone, formatRupiah } from '../../lib/format'
 import { useAuth } from '../auth/auth-context'
-import { ITEM_STATUS_LABEL, ORDER_STATUS_LABEL, PAYMENT_STATUS_LABEL, PAYMENT_TYPE_LABEL, STATUS_TONE } from './labels'
+import { ITEM_STATUS_LABEL, METHOD_LABEL, ORDER_STATUS_LABEL, PAYMENT_STATUS_LABEL, PAYMENT_TYPE_LABEL, STATUS_TONE } from '../../lib/labels'
 import { PaymentModal } from './PaymentModal'
 import { buildReceiptText, statusUrl } from './receipt'
-
-const card = 'rounded-xl border border-slate-200 bg-white p-4'
 
 export default function OrderDetailPage() {
   const { id = '' } = useParams()
@@ -33,7 +34,7 @@ export default function OrderDetailPage() {
       </div>
     )
   }
-  if (!detailQuery.data) return <p className="text-sm text-slate-500">Memuat nota…</p>
+  if (!detailQuery.data) return <Loading label="Memuat nota…" />
 
   const detail = detailQuery.data
   const o = detail.summary
@@ -45,7 +46,7 @@ export default function OrderDetailPage() {
     <div className="mx-auto max-w-3xl space-y-3 pb-6">
       <Link to="/order" className="text-sm font-medium text-brand">← Daftar order</Link>
 
-      <section className={card}>
+      <Card as="section">
         <div className="flex flex-wrap items-start justify-between gap-2">
           <div>
             <h1 className="font-mono text-xl font-semibold">{o.order_number}</h1>
@@ -66,9 +67,9 @@ export default function OrderDetailPage() {
           </div>
         </div>
         {detail.notes && <p className="mt-2 text-sm text-slate-600">Catatan: {detail.notes}</p>}
-      </section>
+      </Card>
 
-      <section className={card}>
+      <Card as="section">
         <h2 className="mb-2 font-semibold">Barang</h2>
         <ul className="divide-y divide-slate-100">
           {detail.items.map((item) => (
@@ -92,17 +93,25 @@ export default function OrderDetailPage() {
             </li>
           ))}
         </ul>
-      </section>
+      </Card>
 
-      <section className={card}>
+      <Card as="section">
         <h2 className="mb-2 font-semibold">Pembayaran</h2>
-        <dl className="space-y-1 text-sm">
-          <Row label="Subtotal" value={formatRupiah(o.subtotal)} />
-          {!!o.discount && <Row label="Diskon" value={`-${formatRupiah(o.discount)}`} />}
-          <Row label="Total" value={formatRupiah(o.total)} strong />
-          <Row label="Sudah dibayar" value={formatRupiah(o.paid)} />
-          <Row label="Sisa tagihan" value={formatRupiah(o.balance)} strong tone={(o.balance ?? 0) > 0 ? 'text-red-600' : 'text-emerald-700'} />
-        </dl>
+        <InfoList
+          className="text-sm"
+          items={[
+            { label: 'Subtotal', value: formatRupiah(o.subtotal) },
+            ...(o.discount ? [{ label: 'Diskon', value: `-${formatRupiah(o.discount)}` }] : []),
+            { label: 'Total', value: formatRupiah(o.total), strong: true },
+            { label: 'Sudah dibayar', value: formatRupiah(o.paid) },
+            {
+              label: 'Sisa tagihan',
+              value: formatRupiah(o.balance),
+              strong: true,
+              valueClassName: (o.balance ?? 0) > 0 ? 'text-red-600' : 'text-emerald-700',
+            },
+          ]}
+        />
         {detail.payments.length > 0 && (
           <ul className="mt-3 divide-y divide-slate-100 border-t border-slate-100 text-sm">
             {detail.payments.map((p) => (
@@ -132,21 +141,16 @@ export default function OrderDetailPage() {
             )}
           </div>
         )}
-      </section>
+      </Card>
 
-      <section className={`${card} space-y-2`}>
+      <Card as="section" className="space-y-2">
         <h2 className="font-semibold">Kirim ke pelanggan</h2>
         {receipt && o.customer_phone ? (
-          <a
-            href={waLink(o.customer_phone, receipt)}
-            target="_blank"
-            rel="noreferrer"
-            className="flex w-full items-center justify-center rounded-lg bg-emerald-600 px-4 py-2.5 font-medium text-white hover:bg-emerald-700"
-          >
+          <WhatsAppButton phone={o.customer_phone} text={receipt} className="w-full">
             Kirim nota via WhatsApp
-          </a>
+          </WhatsAppButton>
         ) : (
-          <p className="text-sm text-slate-500">Menyiapkan nota…</p>
+          <Loading label="Menyiapkan nota…" />
         )}
         {o.public_token && (
           <p className="text-xs break-all text-slate-500">
@@ -156,7 +160,7 @@ export default function OrderDetailPage() {
             </a>
           </p>
         )}
-      </section>
+      </Card>
 
       <PaymentModal
         mode={paying}
@@ -164,21 +168,12 @@ export default function OrderDetailPage() {
         onClose={() => setPaying(null)}
         onSaved={({ message }) => {
           setPaying(null)
-          setResult({ ok: true, message })
+          setResult(okResult(message))
           void queryClient.invalidateQueries({ queryKey: ['order', id] })
           void queryClient.invalidateQueries({ queryKey: ['orders'] })
         }}
       />
       <ResultModal result={result} onClose={() => setResult(null)} />
-    </div>
-  )
-}
-
-function Row({ label, value, strong, tone = '' }: { label: string; value: string; strong?: boolean; tone?: string }) {
-  return (
-    <div className="flex justify-between gap-3">
-      <dt className="text-slate-500">{label}</dt>
-      <dd className={`tabular-nums ${strong ? 'font-semibold' : ''} ${tone}`}>{value}</dd>
     </div>
   )
 }

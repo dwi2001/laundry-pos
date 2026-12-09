@@ -3,11 +3,13 @@ import { keepPreviousData, useMutation, useQuery, useQueryClient } from '@tansta
 import { saveCustomer, searchCustomers, type Customer, type CustomerInput } from '../../api/customers'
 import { Button } from '../../components/ui/Button'
 import { Modal } from '../../components/ui/Modal'
-import { ResultModal, type ResultState } from '../../components/ui/ResultModal'
+import { ResultModal } from '../../components/ui/ResultModal'
+import type { ResultState } from '../../components/ui/result'
 import { inputClass } from '../../components/ui/styles'
 import { formatPhone } from '../../lib/format'
-import { CustomerForm } from '../master/CustomerForm'
-import { customerSaved, saveFailed } from '../master/customerResult'
+import { CustomerForm } from '../../components/customer/CustomerForm'
+import { customerSaved } from '../../components/customer/customerResult'
+import { errorResult } from '../../components/ui/result'
 
 interface Props {
   value: Customer | null
@@ -38,7 +40,7 @@ export function CustomerPicker({ value, onChange, error }: Props) {
       onChange(result.data)
       setResult(customerSaved(result))
     },
-    onError: (err) => setResult(saveFailed(err)),
+    onError: (err) => setResult(errorResult(err)),
   })
 
   // Posisi sama di kedua cabang (indeks 0 fragment) agar tidak dipasang ulang saat pelanggan terpilih.

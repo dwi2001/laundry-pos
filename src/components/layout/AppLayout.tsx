@@ -1,6 +1,6 @@
 import { NavLink, Outlet } from 'react-router'
-import { useAuth } from '../features/auth/auth-context'
-import { navForRole, ROLE_LABEL } from '../features/auth/roles'
+import { useAuth } from '../../features/auth/auth-context'
+import { navForRole, ROLE_LABEL } from '../../features/auth/roles'
 
 export function AppLayout() {
   const { profile, signOut } = useAuth()

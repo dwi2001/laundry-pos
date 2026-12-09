@@ -1,7 +1,7 @@
 import type { ReactNode } from 'react'
 import { Navigate, useLocation } from 'react-router'
 import type { UserRole } from '../../api/auth'
-import { FullScreenMessage } from '../../components/FullScreenMessage'
+import { FullScreenMessage } from '../../components/layout/FullScreenMessage'
 import { useAuth } from './auth-context'
 import { homePathForRole } from './roles'
 

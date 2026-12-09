@@ -1,7 +1,6 @@
 // Teks nota untuk dikirim lewat WhatsApp (format *tebal* WhatsApp).
 import type { OrderDetail, StoreSettings } from '../../api/orders'
-import { formatDateTime, formatRupiah } from '../../lib/format'
-import { formatDate } from '../../lib/pricing'
+import { formatDate, formatDateTime, formatRupiah } from '../../lib/format'
 
 export function statusUrl(origin: string, token: string): string {
   return `${origin}/s/${token}`
