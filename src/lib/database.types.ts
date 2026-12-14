@@ -349,6 +349,9 @@ isOneToOne: false
 "create_order":
 { Args: { "p_customer_id": string,"p_discount"?: number,"p_is_express"?: boolean,"p_items": Json,"p_notes"?: string,"p_payment"?: Json }; Returns: Json
                            },
+"get_dashboard":
+{ Args: { "p_from": string,"p_to": string }; Returns: Json
+                           },
 "get_public_status":
 { Args: { "p_token": string }; Returns: Json
                            },

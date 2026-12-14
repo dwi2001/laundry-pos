@@ -45,6 +45,7 @@ Semua tabel punya `store_id` (otomatis terisi dari user login) dan dibatasi RLS 
 | `create_order(customer_id, items, is_express, discount, notes, payment)` | Buat nota + item + layanan + DP dalam 1 transaksi; nomor nota `LS-YYMMDD-NNN`, tag `…-A` |
 | `set_item_status(item_id, status, note)` | Ubah status item (tercatat di `status_logs`) |
 | `get_public_status(token)` | Status pesanan untuk pelanggan (tanpa login, tanpa data pribadi) |
+| `get_dashboard(from, to)` | Angka dashboard owner: antrean, terlambat, belum diambil, piutang, keuangan & pendapatan per layanan di periode (definisi sama dengan sheet Dashboard spreadsheet) |
 
 View `order_summaries`: subtotal, total, dibayar, sisa, `order_status`, `payment_status` per nota.
 
