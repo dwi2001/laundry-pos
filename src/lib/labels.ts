@@ -1,6 +1,7 @@
 // Label tampilan (bahasa Indonesia) untuk nilai enum database; dipakai lintas fitur.
 import type { ItemStatus, PaymentMethod, PaymentType } from '../api/orders'
 import type { ServiceCategory } from '../api/services'
+import type { ExpenseCategory } from '../api/expenses'
 
 export const ITEM_STATUS_LABEL: Record<ItemStatus, string> = {
   queued: 'Antre',
@@ -57,4 +58,14 @@ export const METHOD_LABEL: Record<PaymentMethod, string> = {
   cash: 'Tunai',
   transfer: 'Transfer',
   qris: 'QRIS',
+}
+
+export const EXPENSE_CATEGORY_LABEL: Record<ExpenseCategory, string> = {
+  material: 'Bahan',
+  equipment: 'Peralatan',
+  rent: 'Sewa',
+  salary: 'Gaji',
+  utility: 'Listrik/air/internet',
+  marketing: 'Promosi',
+  other: 'Lainnya',
 }

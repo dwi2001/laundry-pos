@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { periodRange, todayIn } from './period'
+import { periodRange } from './period'
 
 describe('periodRange', () => {
   it('hari ini', () => {
@@ -16,13 +16,5 @@ describe('periodRange', () => {
   })
   it('bulan lalu Februari kabisat', () => {
     expect(periodRange('last_month', '2028-03-31')).toEqual({ from: '2028-02-01', to: '2028-02-29' })
-  })
-})
-
-describe('todayIn', () => {
-  it('memakai zona toko, bukan UTC', () => {
-    // 18.00 UTC = 01.00 WIB hari berikutnya
-    expect(todayIn('Asia/Jakarta', new Date('2026-12-14T18:00:00Z'))).toBe('2026-12-15')
-    expect(todayIn('UTC', new Date('2026-12-14T18:00:00Z'))).toBe('2026-12-14')
   })
 })

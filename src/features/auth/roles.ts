@@ -13,6 +13,7 @@ export const ROUTES = [
   { path: '/kasir', label: 'Kasir', roles: ['owner', 'cashier'] },
   { path: '/order', label: 'Order', roles: ['owner', 'cashier'] },
   { path: '/antrean', label: 'Antrean', roles: ALL },
+  { path: '/pengeluaran', label: 'Pengeluaran', roles: ['owner', 'cashier'] },
   { path: '/dashboard', label: 'Dashboard', roles: ['owner'] },
   { path: '/master', label: 'Master', roles: ['owner', 'cashier'] },
 ] as const satisfies ReadonlyArray<{ path: string; label: string; roles: readonly UserRole[] }>

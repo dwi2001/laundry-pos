@@ -3,10 +3,10 @@ import { homePathForRole, navForRole, safeRedirect } from './roles'
 
 describe('navForRole', () => {
   it('owner melihat semua menu', () => {
-    expect(navForRole('owner').map((r) => r.path)).toEqual(['/kasir', '/order', '/antrean', '/dashboard', '/master'])
+    expect(navForRole('owner').map((r) => r.path)).toEqual(['/kasir', '/order', '/antrean', '/pengeluaran', '/dashboard', '/master'])
   })
   it('kasir tidak melihat dashboard', () => {
-    expect(navForRole('cashier').map((r) => r.path)).toEqual(['/kasir', '/order', '/antrean', '/master'])
+    expect(navForRole('cashier').map((r) => r.path)).toEqual(['/kasir', '/order', '/antrean', '/pengeluaran', '/master'])
   })
   it('teknisi hanya antrean', () => {
     expect(navForRole('technician').map((r) => r.path)).toEqual(['/antrean'])

@@ -46,6 +46,8 @@ Semua tabel punya `store_id` (otomatis terisi dari user login) dan dibatasi RLS 
 | `set_item_status(item_id, status, note)` | Ubah status item (tercatat di `status_logs`) |
 | `get_public_status(token)` | Status pesanan untuk pelanggan (tanpa login, tanpa data pribadi) |
 | `get_dashboard(from, to)` | Angka dashboard owner: antrean, terlambat, belum diambil, piutang, keuangan & pendapatan per layanan di periode (definisi sama dengan sheet Dashboard spreadsheet) |
+| `save_expense(category, amount, spent_on, description, id)` | Catat pengeluaran (kasir & owner) / ubah (owner). Tanggal tidak boleh di masa depan |
+| `delete_expense(id)` | Hapus pengeluaran (owner) |
 
 View `order_summaries`: subtotal, total, dibayar, sisa, `order_status`, `payment_status` per nota.
 

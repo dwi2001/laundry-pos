@@ -3,7 +3,8 @@ import { afterAll, describe, expect, it } from 'vitest'
 import { signInWithPassword, signOut } from '../../api/auth'
 import { getDashboard } from '../../api/dashboard'
 import { getStoreSettings } from '../../api/orders'
-import { periodRange, todayIn } from '../../features/dashboard/period'
+import { periodRange } from '../../features/dashboard/period'
+import { todayIn } from '../../lib/date'
 
 const run = import.meta.env.RUN_INTEGRATION === '1'
 

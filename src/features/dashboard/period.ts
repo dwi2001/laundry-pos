@@ -9,11 +9,6 @@ export const PERIOD_LABEL: Record<PeriodKey, string> = {
 
 export const PERIODS = Object.keys(PERIOD_LABEL) as PeriodKey[]
 
-/** Tanggal hari ini (YYYY-MM-DD) di zona waktu toko. */
-export function todayIn(timeZone: string, now = new Date()): string {
-  return new Intl.DateTimeFormat('en-CA', { timeZone, year: 'numeric', month: '2-digit', day: '2-digit' }).format(now)
-}
-
 const iso = (d: Date) => d.toISOString().slice(0, 10)
 const utc = (y: number, m: number, d: number) => new Date(Date.UTC(y, m, d))
 

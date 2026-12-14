@@ -12,7 +12,8 @@ import { InfoList } from '../../components/ui/InfoList'
 import { Loading } from '../../components/ui/Loading'
 import { formatDate, formatDateTime, formatRupiah } from '../../lib/format'
 import { ITEM_STATUS_LABEL, METHOD_LABEL, STATUS_TONE } from '../../lib/labels'
-import { PERIOD_LABEL, PERIODS, periodRange, todayIn, type PeriodKey } from './period'
+import { todayIn } from '../../lib/date'
+import { PERIOD_LABEL, PERIODS, periodRange, type PeriodKey } from './period'
 
 const QUEUE_ORDER: QueueStatus[] = ['queued', 'in_progress', 'qc', 'complaint', 'done']
 
@@ -168,7 +169,13 @@ function Finance({ data }: { data: Dashboard }) {
           items={[
             ...(['cash', 'transfer', 'qris'] as const).map((m) => ({ label: METHOD_LABEL[m], value: formatRupiah(f.by_method[m]) })),
             { label: 'Refund', value: f.refund ? `− ${formatRupiah(f.refund)}` : formatRupiah(0) },
-            { label: 'Pengeluaran', value: f.expenses ? `− ${formatRupiah(f.expenses)}` : formatRupiah(0) },
+            {
+              label: (
+                <Link to="/pengeluaran" className="underline decoration-slate-300 underline-offset-2 hover:text-brand">
+                  Pengeluaran
+                </Link>
+              ),
+              value: f.expenses ? `− ${formatRupiah(f.expenses)}` : formatRupiah(0) },
             {
               label: 'Laba kas',
               value: formatRupiah(cashProfit),

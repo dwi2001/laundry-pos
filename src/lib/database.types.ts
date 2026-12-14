@@ -349,6 +349,9 @@ isOneToOne: false
 "create_order":
 { Args: { "p_customer_id": string,"p_discount"?: number,"p_is_express"?: boolean,"p_items": Json,"p_notes"?: string,"p_payment"?: Json }; Returns: Json
                            },
+"delete_expense":
+{ Args: { "p_id": string }; Returns: Json
+                           },
 "get_dashboard":
 { Args: { "p_from": string,"p_to": string }; Returns: Json
                            },
@@ -357,6 +360,9 @@ isOneToOne: false
                            },
 "save_customer":
 { Args: { "p_address"?: string,"p_id"?: string,"p_name": string,"p_notes"?: string,"p_phone": string }; Returns: Json
+                           },
+"save_expense":
+{ Args: { "p_amount": number,"p_category": Database["public"]['Enums']["expense_category"],"p_description"?: string,"p_id"?: string,"p_spent_on"?: string }; Returns: Json
                            },
 "save_service":
 { Args: { "p_category": Database["public"]['Enums']["service_category"],"p_code": string,"p_description"?: string,"p_estimated_days": number,"p_id"?: string,"p_is_active"?: boolean,"p_name": string,"p_price": number }; Returns: Json
