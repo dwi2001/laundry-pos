@@ -48,11 +48,23 @@ Semua tabel punya `store_id` (otomatis terisi dari user login) dan dibatasi RLS 
 | `get_dashboard(from, to)` | Angka dashboard owner: antrean, terlambat, belum diambil, piutang, keuangan & pendapatan per layanan di periode (definisi sama dengan sheet Dashboard spreadsheet) |
 | `save_expense(category, amount, spent_on, description, id)` | Catat pengeluaran (kasir & owner) / ubah (owner). Tanggal tidak boleh di masa depan |
 | `delete_expense(id)` | Hapus pengeluaran (owner) |
+| `list_staff()` · `update_staff(id, full_name, role, is_active)` | Daftar akun toko (+ email) & ubah nama/role/status (owner; tidak bisa untuk akun sendiri) |
 
 View `order_summaries`: subtotal, total, dibayar, sisa, `order_status`, `payment_status` per nota.
 
-**User production** dibuat lewat Supabase Admin API / dashboard dengan
-`app_metadata = {"store_id": "<uuid toko>", "role": "owner|cashier|technician"}` → profil terbuat otomatis.
+**User / karyawan** dibuat owner di aplikasi: **Master → Pengguna** (tambah akun, ubah role, nonaktifkan, reset password).
+Owner pertama sebuah toko dibuat lewat dashboard Supabase / Admin API dengan
+`app_metadata = {"store_id": "<uuid toko>", "role": "owner"}` → profil terbuat otomatis (trigger saat INSERT atau saat `app_metadata` diisi).
+
+## Edge Function
+
+`supabase/functions/admin-users`: aksi yang butuh Admin API (service role), khusus owner: **buat akun** dan **reset password** staf.
+Service role key disediakan otomatis oleh Supabase di function, dan tidak pernah ada di frontend.
+
+```bash
+pnpm exec supabase functions serve                 # lokal (perlu untuk pnpm test:integration)
+pnpm exec supabase functions deploy admin-users    # production
+```
 
 ## Script
 

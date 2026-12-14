@@ -358,6 +358,11 @@ isOneToOne: false
 "get_public_status":
 { Args: { "p_token": string }; Returns: Json
                            },
+"list_staff":
+{ Args: Record<PropertyKey, never>; Returns: {
+              "created_at": string,"email": string,"full_name": string,"id": string,"is_active": boolean,"last_sign_in_at": string,"role": Database["public"]['Enums']["user_role"]
+            }[]
+                           },
 "save_customer":
 { Args: { "p_address"?: string,"p_id"?: string,"p_name": string,"p_notes"?: string,"p_phone": string }; Returns: Json
                            },
@@ -369,6 +374,9 @@ isOneToOne: false
                            },
 "set_item_status":
 { Args: { "p_item_id": string,"p_note"?: string,"p_status": Database["public"]['Enums']["item_status"] }; Returns: Json
+                           },
+"update_staff":
+{ Args: { "p_full_name": string,"p_id": string,"p_is_active": boolean,"p_role": Database["public"]['Enums']["user_role"] }; Returns: Json
                            }
           }
           Enums: {

@@ -33,15 +33,15 @@ $$;
 grant execute on all functions in schema tests to anon, authenticated;
 
 -- ========== GRANT (harus sama dengan production) ==========
-select table_privs_are('public', 'profiles', 'authenticated', array['SELECT', 'UPDATE'],
-  'authenticated: profiles hanya SELECT, UPDATE');
+select table_privs_are('public', 'profiles', 'authenticated', array['SELECT'],
+  'authenticated: profiles hanya SELECT (ubah lewat RPC update_staff)');
 select table_privs_are('public', 'order_counters', 'authenticated', array[]::text[],
   'authenticated: order_counters tanpa akses langsung');
 select table_privs_are('public', 'customers', 'anon', array[]::text[],
   'anon: tanpa akses tabel');
 
 -- ========== Trigger profil ==========
-select is((select count(*)::int from public.profiles), 3, 'seed: trigger auth.users membuat 3 profil');
+select is((select count(*)::int from public.profiles where id::text like 'aaaaaaaa-%'), 3, 'seed: trigger auth.users membuat 3 profil');
 
 -- ========== OWNER ==========
 select tests.login('aaaaaaaa-0000-0000-0000-000000000001');
