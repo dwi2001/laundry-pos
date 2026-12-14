@@ -31,3 +31,6 @@ dist-ssr
 # Supabase local
 supabase/.temp
 supabase/.branches
+
+# Backup DB lokal (berisi data pelanggan)
+backups/

@@ -99,3 +99,33 @@ Terhubung lewat Git (Workers & Pages → Workers Builds). Push ke `main` = deplo
 - SPA fallback diatur di `wrangler.jsonc` (`not_found_handling: single-page-application`), **bukan** `_redirects`.
 - Env `VITE_SUPABASE_URL` & `VITE_SUPABASE_ANON_KEY` diisi sebagai **Build variables** (Settings → Build), karena di-embed saat build.
 - ⚠️ Jangan pernah menaruh **service_role key** di env frontend.
+
+## Backup & keep-alive (GitHub Actions)
+
+Supabase Free **tidak punya backup otomatis** dan mem-**pause** project setelah 7 hari tanpa aktivitas.
+
+| Workflow | Jadwal | Fungsi |
+|---|---|---|
+| `backup.yml` | 02:00 WIB tiap hari (+ manual) | `scripts/db-backup.sh`: dump roles, schema, data (termasuk `auth.users`) dan riwayat migration → `.tar.gz.gpg` terenkripsi → artifact GitHub (30 hari) + R2 `db/` (opsional) |
+| `keep-alive.yml` | 08:00 WIB tiap hari (+ manual) | Ping RPC `get_public_status` supaya project tidak di-pause |
+
+**Secrets** (GitHub → Settings → Secrets and variables → Actions):
+
+| Secret | Isi |
+|---|---|
+| `SUPABASE_DB_URL` | Supabase → Connect → **Session pooler** (port 5432), password DB sudah diisi. Jangan pakai *Direct connection*, karena hanya IPv6 dan runner GitHub tidak punya IPv6. |
+| `BACKUP_PASSPHRASE` | Passphrase enkripsi yang panjang dan acak. **Simpan juga di password manager**, karena tanpa passphrase ini backup tidak bisa dibuka. |
+| `SUPABASE_URL`, `SUPABASE_ANON_KEY` | Sama dengan `VITE_SUPABASE_URL` / `VITE_SUPABASE_ANON_KEY` |
+| `R2_BUCKET`, `R2_ENDPOINT`, `R2_ACCESS_KEY_ID`, `R2_SECRET_ACCESS_KEY` | *Opsional*. Kalau `R2_BUCKET` kosong, langkah R2 dilewati. Atur lifecycle rule di bucket (mis. hapus setelah 90 hari). |
+
+Kalau workflow terjadwal gagal, GitHub mengirim email ke pemilik repo. Cek tab **Actions** sesekali.
+
+**Restore** ke project Supabase **baru/kosong**. Tujuan yang sudah berisi skema akan bentrok, dan karena restore berjalan dalam satu transaksi, seluruhnya dibatalkan:
+
+```bash
+# unduh arsip dari Actions → run "Backup DB" → Artifacts (atau dari R2)
+BACKUP_PASSPHRASE='…' scripts/db-restore.sh laundry-pos-YYYYMMDD-HHMMSS.tar.gz.gpg 'postgresql://postgres.<ref>:<pw>@<pooler-host>:5432/postgres'
+```
+
+Tanpa argumen ke-2, tujuan restore adalah Supabase lokal. Tujuan non-lokal harus dikonfirmasi dengan mengetik `restore`. Kalau `psql` tidak terpasang, script memakai Docker `postgres:17`.
+Backup manual ke folder `backups/` (di-ignore Git): `SUPABASE_DB_URL='…' BACKUP_PASSPHRASE='…' scripts/db-backup.sh`.
