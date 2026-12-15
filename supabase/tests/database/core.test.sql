@@ -3,7 +3,7 @@ begin;
 create extension if not exists pgtap with schema extensions;
 set search_path = public, extensions;
 
-select plan(30);
+select plan(31);
 
 -- Helper: login sebagai user tertentu (atau anon jika null)
 create schema tests;
@@ -141,6 +141,15 @@ values ('00000000-0000-0000-0000-000000000000', 'bbbbbbbb-0000-0000-0000-0000000
 select tests.login('bbbbbbbb-0000-0000-0000-000000000001');
 select is((select count(*)::int from public.orders) + (select count(*)::int from public.customers), 0,
   'owner toko lain tidak melihat data toko ini');
+
+-- service_role (Edge Function) sama seperti production: hanya SELECT profiles.
+select is(
+  (select string_agg(c.relname || ':' || p.priv, ',' order by c.relname, p.priv)
+     from pg_class c
+     join pg_namespace n on n.oid = c.relnamespace and n.nspname = 'public'
+     cross join unnest(array['SELECT', 'INSERT', 'UPDATE', 'DELETE']) as p(priv)
+    where c.relkind in ('r', 'v') and has_table_privilege('service_role', c.oid, p.priv)),
+  'profiles:SELECT', 'service_role hanya boleh membaca profiles');
 
 select * from finish();
 rollback;

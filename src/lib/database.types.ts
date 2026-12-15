@@ -367,6 +367,15 @@ isOneToOne: false
 "get_public_status":
 { Args: { "p_token": string }; Returns: Json
                            },
+"import_customers":
+{ Args: { "p_rows": Json }; Returns: Json
+                           },
+"import_orders":
+{ Args: { "p_orders": Json }; Returns: Json
+                           },
+"import_services":
+{ Args: { "p_rows": Json }; Returns: Json
+                           },
 "list_staff":
 { Args: Record<PropertyKey, never>; Returns: {
               "created_at": string,"email": string,"full_name": string,"id": string,"is_active": boolean,"last_sign_in_at": string,"role": Database["public"]['Enums']["user_role"]

@@ -3,12 +3,14 @@ import { useAuth } from '../auth/auth-context'
 import { CustomersTab } from './CustomersTab'
 import { ServicesTab } from './ServicesTab'
 import { StaffTab } from './StaffTab'
+import { ImportTab } from '../import/ImportTab'
 import { SegmentedTabs } from '../../components/ui/SegmentedTabs'
 
 const TABS = [
   { id: 'layanan', label: 'Layanan & Harga', ownerOnly: false },
   { id: 'pelanggan', label: 'Pelanggan', ownerOnly: false },
   { id: 'pengguna', label: 'Pengguna', ownerOnly: true },
+  { id: 'import', label: 'Import', ownerOnly: true },
 ] as const
 type TabId = (typeof TABS)[number]['id']
 
@@ -31,6 +33,7 @@ export default function MasterPage() {
       {tab === 'layanan' && <ServicesTab canEdit={isOwner} />}
       {tab === 'pelanggan' && <CustomersTab />}
       {tab === 'pengguna' && profile && <StaffTab selfId={profile.id} />}
+      {tab === 'import' && <ImportTab />}
     </div>
   )
 }

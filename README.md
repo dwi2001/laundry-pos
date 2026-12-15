@@ -49,6 +49,7 @@ Semua tabel punya `store_id` (otomatis terisi dari user login) dan dibatasi RLS 
 | `save_expense(category, amount, spent_on, description, id)` | Catat pengeluaran (kasir & owner) / ubah (owner). Tanggal tidak boleh di masa depan |
 | `delete_expense(id)` | Hapus pengeluaran (owner) |
 | `list_staff()` · `update_staff(id, full_name, role, is_active)` | Daftar akun toko (+ email) & ubah nama/role/status (owner; tidak bisa untuk akun sendiri) |
+| `import_customers(rows)` · `import_services(rows)` · `import_orders(orders)` | Import CSV dari spreadsheet lama (owner); atomik, nota yang sudah ada dilewati |
 | `add_item_photo(item_id, kind, storage_key)` · `delete_item_photo(id)` | Catat foto barang setelah upload ke Storage (semua role) / hapus (owner, kasir) |
 
 View `order_summaries`: subtotal, total, dibayar, sisa, `order_status`, `payment_status` per nota.
@@ -71,6 +72,13 @@ pnpm exec supabase functions serve                                      # lokal 
 pnpm exec supabase functions deploy admin-users                         # production
 pnpm exec supabase functions deploy cleanup-photos --no-verify-jwt      # production
 ```
+
+## Import dari spreadsheet
+
+Master → **Import** (owner). Export tiap sheet template ke CSV (Excel: Save As → CSV; pemisah `,` atau `;` dikenali), urutan:
+**Layanan** (kode lama diperbarui) → **Pelanggan** (no. WA terdaftar dilewati) → **Order aktif** (CSV sheet Nota + Item).
+Order: hanya nota dengan barang belum Diambil/Batal; no. nota & tag lama dipakai, counter nota digeser agar tidak bentrok;
+harga diambil dari kolom Harga spreadsheet; "Dibayar" dicatat sebagai 1 pembayaran Tunai di Tgl Masuk. Impor ulang aman.
 
 ## Foto barang
 
