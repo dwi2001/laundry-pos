@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import type { Customer } from '../../api/customers'
 import type { Service } from '../../api/services'
-import { emptyDraft, firstItemWithError, guessCategory, parseAmount, quoteDraft, toNewOrder, validateDraft, type OrderDraft } from './orderDraft'
+import { emptyDraft, firstItemWithError, guessCategory, matchDraftPhotos, parseAmount, quoteDraft, toNewOrder, validateDraft, type OrderDraft } from './orderDraft'
 
 const svc = (id: string, price: number, days: number) =>
   ({ id, price, estimated_days: days, is_active: true }) as Service
@@ -69,5 +69,14 @@ describe('orderDraft', () => {
   it('barang pertama yang error', () => {
     expect(firstItemWithError({ customer: 'x', 'items.2.services': 'x', 'items.1.item_type': 'x' })).toBe(1)
     expect(firstItemWithError({ discount: 'x' })).toBeNull()
+  })
+})
+
+describe('matchDraftPhotos', () => {
+  const photo = (key: string) => ({ key, blob: new Blob(), ext: 'jpg' as const, url: '' })
+  it('memasangkan foto ke barang lewat huruf tag, barang tanpa foto dilewati', () => {
+    const saved = [{ tag_code: 'LS-1-B', id: 'b' }, { tag_code: 'LS-1-A', id: 'a' }, { tag_code: 'LS-1-C', id: 'c' }]
+    const result = matchDraftPhotos([{ photos: [photo('1'), photo('2')] }, { photos: [] }, { photos: [photo('3')] }], saved)
+    expect(result.map((r) => [r.letter, r.item?.id, r.photos.length])).toEqual([['A', 'a', 2], ['C', 'c', 1]])
   })
 })

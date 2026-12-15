@@ -1,6 +1,7 @@
 import { useMemo, useState } from 'react'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
-import { createOrder, getStoreSettings, type OrderSummary } from '../../api/orders'
+import { createOrder, getOrderDetail, getStoreSettings, type OrderSummary } from '../../api/orders'
+import { uploadPhotoBlob } from '../../api/photos'
 import type { RpcResult } from '../../api/rpc'
 import { listServices } from '../../api/services'
 import { MethodPicker } from '../../components/payment/MethodPicker'
@@ -15,11 +16,23 @@ import { addDaysInZone } from '../../lib/pricing'
 import { CustomerPicker } from './CustomerPicker'
 import { ItemCard } from './ItemCard'
 import {
-  emptyDraft, firstItemWithError, ITEM_TYPES, newItem, parseAmount, quoteDraft, toNewOrder, validateDraft,
+  emptyDraft, firstItemWithError, ITEM_TYPES, matchDraftPhotos, newItem, parseAmount, quoteDraft, toNewOrder, validateDraft,
   type DraftErrors, type DraftItem, type OrderDraft,
 } from './orderDraft'
 
-export function OrderForm({ onCreated }: { onCreated: (result: RpcResult<OrderSummary>) => void }) {
+/** Hasil upload foto setelah order tersimpan; failed = foto yang gagal per huruf barang. */
+export interface PhotoOutcome {
+  uploaded: number
+  failed: Array<{ letter: string; count: number; reason: string }>
+}
+
+export function OrderForm({
+  onCreated,
+  onFailed,
+}: {
+  onCreated: (result: RpcResult<OrderSummary>, photos: PhotoOutcome) => void
+  onFailed: (message: string) => void
+}) {
   const queryClient = useQueryClient()
   const [draft, setDraft] = useState<OrderDraft>(emptyDraft)
   // Hanya 1 barang yang terbuka; sisanya tampil ringkas agar halaman tidak memanjang di HP.
@@ -37,12 +50,50 @@ export function OrderForm({ onCreated }: { onCreated: (result: RpcResult<OrderSu
   const pay = parseAmount(draft.payAmount)
   const balance = quote.total - (Number.isNaN(pay) ? 0 : pay)
 
+  const [progress, setProgress] = useState<{ done: number; total: number } | null>(null)
+
+  /** Simpan order dulu; foto diupload sesudahnya. Gagal upload tidak membatalkan order (dilaporkan lewat toast). */
   const save = useMutation({
-    mutationFn: () => createOrder(toNewOrder(draft)),
-    onSuccess: (result) => {
-      void queryClient.invalidateQueries({ queryKey: ['orders'] })
-      onCreated(result)
+    mutationFn: async () => {
+      const result = await createOrder(toNewOrder(draft))
+      const outcome: PhotoOutcome = { uploaded: 0, failed: [] }
+      const total = draft.items.reduce((n, it) => n + it.photos.length, 0)
+      if (total === 0) return { result, outcome }
+
+      setProgress({ done: 0, total })
+      let saved: Awaited<ReturnType<typeof getOrderDetail>>['items'] = []
+      try {
+        saved = (await getOrderDetail(result.data.id!)).items
+      } catch {
+        // tiap barang akan tercatat gagal di bawah
+      }
+      let done = 0
+      for (const { letter, item, photos } of matchDraftPhotos(draft.items, saved)) {
+        let failed = 0
+        let reason = ''
+        for (const photo of photos) {
+          try {
+            if (!item) throw new Error('Barang tidak ditemukan.')
+            await uploadPhotoBlob(item, 'before', photo.blob, photo.ext)
+            outcome.uploaded += 1
+          } catch (err) {
+            failed += 1
+            reason = err instanceof Error ? err.message : 'Gagal mengupload foto.'
+          }
+          setProgress({ done: ++done, total })
+        }
+        if (failed) outcome.failed.push({ letter, count: failed, reason })
+      }
+      return { result, outcome }
     },
+    onSuccess: ({ result, outcome }) => {
+      draft.items.forEach((it) => it.photos.forEach((p) => URL.revokeObjectURL(p.url)))
+      void queryClient.invalidateQueries({ queryKey: ['orders'] })
+      void queryClient.invalidateQueries({ queryKey: ['photos'] })
+      onCreated(result, outcome)
+    },
+    onError: (err) => onFailed(`Order gagal disimpan: ${err.message}`),
+    onSettled: () => setProgress(null),
   })
 
   const set = (patch: Partial<OrderDraft>) => setDraft((d) => ({ ...d, ...patch }))
@@ -208,7 +259,7 @@ export function OrderForm({ onCreated }: { onCreated: (result: RpcResult<OrderSu
               </p>
             </div>
             <Button type="submit" className="shrink-0" disabled={save.isPending}>
-              {save.isPending ? 'Menyimpan…' : 'Simpan order'}
+              {progress ? `Foto ${progress.done}/${progress.total}…` : save.isPending ? 'Menyimpan…' : 'Simpan order'}
             </Button>
           </div>
         </div>

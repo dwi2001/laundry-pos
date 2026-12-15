@@ -26,8 +26,8 @@ export function OrderSuccess({ result, onNew }: { result: RpcResult<OrderSummary
       )}
       <InfoList variant="divided" className="mt-4 text-sm" items={rows.map(([label, value]) => ({ label, value }))} />
       <p className="mt-4 text-xs text-slate-500">
-        Cetak tag atau tulis kode ({order.order_number}-A, -B, …) di label tiap barang. Foto kondisi awal bisa
-        ditambahkan di halaman nota (Lihat nota → Barang → + Sebelum).
+        Cetak tag atau tulis kode ({order.order_number}-A, -B, …) di label tiap barang. Foto bisa ditambah atau
+        dilihat di halaman nota.
       </p>
       <div className="mt-4 grid gap-2 sm:grid-cols-3">
         <ButtonLink to={`/order/${order.id}?cetak=nota`} variant="secondary">

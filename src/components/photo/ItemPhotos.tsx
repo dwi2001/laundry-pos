@@ -1,10 +1,11 @@
-import { useRef, useState } from 'react'
+import { useState } from 'react'
 import { useMutation } from '@tanstack/react-query'
 import { deleteItemPhoto, PHOTO_RETENTION_DAYS, uploadItemPhoto, type ItemPhoto, type PhotoKind } from '../../api/photos'
 import { formatDateTime } from '../../lib/format'
 import { Button } from '../ui/Button'
 import { FieldError } from '../ui/Field'
 import { Modal } from '../ui/Modal'
+import { PhotoSourcePicker } from './PhotoSourcePicker'
 
 const KIND_LABEL: Record<PhotoKind, string> = { before: 'Sebelum', after: 'Sesudah', damage: 'Kerusakan' }
 const KIND_TONE: Record<PhotoKind, string> = {
@@ -25,8 +26,9 @@ interface Props {
 
 /** Galeri foto satu barang + tombol ambil foto (kamera HP) + penampil besar. */
 export function ItemPhotos({ item, photos, kinds = ['before', 'after'], canDelete, onChanged }: Props) {
-  const inputRef = useRef<HTMLInputElement>(null)
   const [kind, setKind] = useState<PhotoKind>(kinds[0])
+  /** Jenis foto yang sedang dipilih sumbernya (kamera / galeri). */
+  const [choosing, setChoosing] = useState<PhotoKind | null>(null)
   const [viewing, setViewing] = useState<ItemPhoto | null>(null)
 
   const upload = useMutation({
@@ -42,12 +44,6 @@ export function ItemPhotos({ item, photos, kinds = ['before', 'after'], canDelet
       onChanged()
     },
   })
-
-  const pick = (k: PhotoKind) => {
-    setKind(k)
-    upload.reset()
-    inputRef.current?.click()
-  }
 
   return (
     <div>
@@ -71,7 +67,11 @@ export function ItemPhotos({ item, photos, kinds = ['before', 'after'], canDelet
             key={k}
             type="button"
             disabled={upload.isPending}
-            onClick={() => pick(k)}
+            onClick={() => {
+              setKind(k)
+              upload.reset()
+              setChoosing(k)
+            }}
             className="grid size-20 shrink-0 place-items-center rounded-xl border-2 border-dashed border-slate-200 bg-white text-center text-xs font-medium text-slate-500 transition hover:border-brand/40 hover:text-brand active:scale-95 disabled:opacity-50"
           >
             <span>
@@ -83,17 +83,11 @@ export function ItemPhotos({ item, photos, kinds = ['before', 'after'], canDelet
           </button>
         ))}
       </div>
-      <input
-        ref={inputRef}
-        type="file"
-        accept="image/*"
-        multiple
-        hidden
-        onChange={(e) => {
-          const files = Array.from(e.target.files ?? [])
-          e.target.value = ''
-          if (files.length) upload.mutate(files)
-        }}
+      <PhotoSourcePicker
+        open={choosing !== null}
+        title={`Tambah foto ${KIND_LABEL[kind].toLowerCase()}`}
+        onClose={() => setChoosing(null)}
+        onFiles={(files) => upload.mutate(files)}
       />
       {upload.isPending && <p className="mt-1 text-xs text-slate-500">Mengupload foto…</p>}
       <FieldError message={upload.error?.message} />

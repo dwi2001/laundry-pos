@@ -20,6 +20,15 @@ export function guessCategory(itemType: string): ServiceCategory {
 /** Nama huruf barang: 0 → A, 1 → B, … */
 export const itemLetter = (index: number) => String.fromCharCode(65 + index)
 
+/** Foto kondisi awal yang sudah dikompres di HP; diupload setelah order tersimpan. */
+export interface DraftPhoto {
+  key: string
+  blob: Blob
+  ext: 'webp' | 'jpg'
+  /** Object URL untuk thumbnail (revoke saat dihapus / selesai). */
+  url: string
+}
+
 export interface DraftItem {
   key: string
   item_type: string
@@ -29,6 +38,7 @@ export interface DraftItem {
   initial_condition: string
   condition_agreed: boolean
   serviceIds: string[]
+  photos: DraftPhoto[]
 }
 
 export interface OrderDraft {
@@ -53,6 +63,7 @@ export function newItem(): DraftItem {
     initial_condition: '',
     condition_agreed: false,
     serviceIds: [],
+    photos: [],
   }
 }
 
@@ -123,4 +134,17 @@ export function firstItemWithError(errors: DraftErrors): number | null {
     .filter((x): x is string => x !== undefined)
     .map(Number)
   return indexes.length ? Math.min(...indexes) : null
+}
+
+/** Pasangkan foto draft ke barang hasil simpan lewat huruf tag (…-A, …-B). */
+export function matchDraftPhotos<T extends { tag_code: string }>(
+  draftItems: Pick<DraftItem, 'photos'>[],
+  savedItems: T[],
+): Array<{ letter: string; item: T | undefined; photos: DraftPhoto[] }> {
+  return draftItems
+    .map((d, i) => {
+      const letter = itemLetter(i)
+      return { letter, item: savedItems.find((s) => s.tag_code.endsWith(`-${letter}`)), photos: d.photos }
+    })
+    .filter((m) => m.photos.length > 0)
 }

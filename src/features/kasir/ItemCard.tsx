@@ -4,6 +4,7 @@ import { FieldError } from '../../components/ui/Field'
 import { inputSmClass } from '../../components/ui/styles'
 import { formatRupiah } from '../../lib/format'
 import { lineTotal, serviceDays } from '../../lib/pricing'
+import { DraftPhotos } from './DraftPhotos'
 import { guessCategory, itemLetter, type DraftErrors, type DraftItem } from './orderDraft'
 import { SegmentedTabs } from '../../components/ui/SegmentedTabs'
 import { CATEGORY_LABEL } from '../../lib/labels'
@@ -45,7 +46,7 @@ export function ItemCard(props: Props) {
           <p className={`truncate text-sm ${hasError ? 'text-red-600' : 'text-slate-500'}`}>
             {hasError
               ? 'Ada isian yang perlu diperbaiki'
-              : `${selected.map((s) => s.name).join(', ') || 'Belum ada layanan'} · ${formatRupiah(subtotal)}`}
+              : `${selected.map((s) => s.name).join(', ') || 'Belum ada layanan'} · ${formatRupiah(subtotal)}${item.photos.length ? ` · ${item.photos.length} foto` : ''}`}
           </p>
         </button>
         <button type="button" onClick={onExpand} className="shrink-0 rounded-full bg-brand/10 px-3 py-1 text-sm font-medium text-brand">
@@ -97,6 +98,7 @@ export function ItemCard(props: Props) {
         </label>
         <FieldError message={errors[`items.${index}.condition_agreed`]} />
       </div>
+      <DraftPhotos photos={item.photos} onChange={(photos) => props.onChange({ photos })} />
     </fieldset>
   )
 }
