@@ -126,7 +126,7 @@ export function OrderForm({ onCreated }: { onCreated: (result: RpcResult<OrderSu
 
       <Card as="section" className="space-y-3">
         <p className="font-semibold">Pembayaran</p>
-        <label className="flex items-center gap-2 rounded-lg bg-slate-50 px-3 py-2">
+        <label className="flex items-center gap-2.5 rounded-xl bg-slate-50 px-3 py-2.5">
           <input
             type="checkbox"
             checked={draft.isExpress}
@@ -191,7 +191,7 @@ export function OrderForm({ onCreated }: { onCreated: (result: RpcResult<OrderSu
         />
       </Card>
 
-      <div className="fixed inset-x-0 bottom-0 z-10 border-t border-slate-200 bg-white/95 px-4 py-2.5 shadow-[0_-4px_12px_rgba(0,0,0,0.05)] backdrop-blur">
+      <div className="fixed inset-x-0 bottom-0 z-10 rounded-t-3xl border-t border-slate-200/70 bg-white/95 px-4 pt-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] shadow-[0_-8px_24px_-8px_rgb(15_23_42/0.12)] backdrop-blur">
         <div className="mx-auto max-w-3xl">
           {save.error && (
             <div className="mb-2">
