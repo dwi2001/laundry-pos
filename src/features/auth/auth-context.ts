@@ -15,6 +15,9 @@ export interface AuthContextValue {
   session: Session | null
   profile: Profile | null
   error: string | null
+  /** true setelah membuka link reset password: user wajib membuat password baru dulu. */
+  recovery: boolean
+  endRecovery: () => void
   signIn: (email: string, password: string) => Promise<void>
   signOut: () => Promise<void>
   retry: () => void

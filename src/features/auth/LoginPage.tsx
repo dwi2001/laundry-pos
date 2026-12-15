@@ -1,11 +1,16 @@
 import { useState } from 'react'
-import { Navigate, useSearchParams } from 'react-router'
+import { Link, Navigate, useSearchParams } from 'react-router'
 import { useForm } from 'react-hook-form'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { z } from 'zod'
+import { Alert } from '../../components/ui/Alert'
+import { Button } from '../../components/ui/Button'
+import { Field } from '../../components/ui/Field'
+import { inputClass } from '../../components/ui/styles'
 import { useAuth } from './auth-context'
+import { AuthShell } from './AuthShell'
+import { PasswordField } from './PasswordField'
 import { homePathForRole, safeRedirect } from './roles'
-import { cardClass, inputClass } from '../../components/ui/styles'
 
 const schema = z.object({
   email: z.email('Format email tidak valid'),
@@ -17,7 +22,6 @@ export default function LoginPage() {
   const { status, profile, signIn } = useAuth()
   const [params] = useSearchParams()
   const [submitError, setSubmitError] = useState<string | null>(null)
-  const [showPassword, setShowPassword] = useState(false)
 
   const {
     register,
@@ -41,97 +45,41 @@ export default function LoginPage() {
   })
 
   return (
-    <div className="flex min-h-full items-center justify-center bg-slate-50 p-4">
-      <div className="w-full max-w-sm">
-        <div className="mb-6 text-center">
-          <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl bg-brand text-xl font-bold text-white">
-            LP
+    <AuthShell subtitle="Masuk untuk melanjutkan" footer="Belum punya akun? Hubungi owner toko.">
+      <form onSubmit={onSubmit} noValidate className="space-y-4">
+        {status === 'unconfigured' && (
+          <p role="alert" className="rounded-xl bg-amber-50 px-3.5 py-2.5 text-sm text-amber-900">
+            Supabase belum dikonfigurasi. Isi <code>VITE_SUPABASE_URL</code> dan <code>VITE_SUPABASE_ANON_KEY</code>.
+          </p>
+        )}
+        {submitError && <Alert>{submitError}</Alert>}
+
+        <Field id="email" label="Email" error={errors.email?.message}>
+          <input
+            id="email"
+            type="email"
+            autoComplete="username"
+            inputMode="email"
+            autoCapitalize="none"
+            aria-invalid={Boolean(errors.email)}
+            className={inputClass}
+            {...register('email')}
+          />
+        </Field>
+
+        <div>
+          <PasswordField id="password" label="Password" autoComplete="current-password" error={errors.password?.message} {...register('password')} />
+          <div className="mt-1.5 text-right">
+            <Link to="/lupa-password" className="text-sm font-medium text-brand">
+              Lupa password?
+            </Link>
           </div>
-          <h1 className="mt-3 text-xl font-semibold text-slate-900">Laundry POS</h1>
-          <p className="text-sm text-slate-500">Masuk untuk melanjutkan</p>
         </div>
 
-        <form
-          onSubmit={onSubmit}
-          noValidate
-          className={cardClass('lg', 'space-y-4 shadow-sm')}
-        >
-          {status === 'unconfigured' && (
-            <p role="alert" className="rounded-lg bg-amber-50 px-3 py-2 text-sm text-amber-900">
-              Supabase belum dikonfigurasi. Isi <code>VITE_SUPABASE_URL</code> dan <code>VITE_SUPABASE_ANON_KEY</code>.
-            </p>
-          )}
-          {submitError && (
-            <p role="alert" className="rounded-lg bg-red-50 px-3 py-2 text-sm text-red-700">
-              {submitError}
-            </p>
-          )}
-
-          <div>
-            <label htmlFor="email" className="text-sm font-medium text-slate-700">
-              Email
-            </label>
-            <input
-              id="email"
-              type="email"
-              autoComplete="username"
-              inputMode="email"
-              autoCapitalize="none"
-              aria-invalid={Boolean(errors.email)}
-              aria-describedby={errors.email ? 'email-error' : undefined}
-              className={`${inputClass} mt-1`}
-              {...register('email')}
-            />
-            {errors.email && (
-              <p id="email-error" className="mt-1 text-sm text-red-600">
-                {errors.email.message}
-              </p>
-            )}
-          </div>
-
-          <div>
-            <label htmlFor="password" className="text-sm font-medium text-slate-700">
-              Password
-            </label>
-            <div className="relative">
-              <input
-                id="password"
-                type={showPassword ? 'text' : 'password'}
-                autoComplete="current-password"
-                aria-invalid={Boolean(errors.password)}
-                aria-describedby={errors.password ? 'password-error' : undefined}
-                className={`${inputClass} mt-1 pr-20`}
-                {...register('password')}
-              />
-              <button
-                type="button"
-                onClick={() => setShowPassword((v) => !v)}
-                className="absolute inset-y-0 right-0 mt-1 px-3 text-sm font-medium text-brand"
-                aria-pressed={showPassword}
-              >
-                {showPassword ? 'Sembunyi' : 'Lihat'}
-              </button>
-            </div>
-            {errors.password && (
-              <p id="password-error" className="mt-1 text-sm text-red-600">
-                {errors.password.message}
-              </p>
-            )}
-          </div>
-
-          <button
-            type="submit"
-            disabled={isSubmitting || status === 'unconfigured' || status === 'loading'}
-            className="w-full rounded-lg bg-brand px-4 py-2.5 font-medium text-white hover:bg-brand/90 disabled:cursor-not-allowed disabled:opacity-60"
-          >
-            {isSubmitting ? 'Memproses…' : 'Masuk'}
-          </button>
-        </form>
-
-        <p className="mt-4 text-center text-xs text-slate-500">
-          Lupa password atau belum punya akun? Hubungi owner toko.
-        </p>
-      </div>
-    </div>
+        <Button type="submit" className="w-full" disabled={isSubmitting || status === 'unconfigured' || status === 'loading'}>
+          {isSubmitting ? 'Memproses…' : 'Masuk'}
+        </Button>
+      </form>
+    </AuthShell>
   )
 }

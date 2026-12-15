@@ -5,10 +5,13 @@ import { fetchProfile, signInWithPassword, signOut as apiSignOut } from '../../a
 import { supabase } from '../../lib/supabase'
 import { AuthContext, type AuthContextValue, type AuthStatus } from './auth-context'
 
+const RECOVERY_KEY = 'password-recovery'
+
 export function AuthProvider({ children }: { children: ReactNode }) {
   const queryClient = useQueryClient()
   const [session, setSession] = useState<Session | null>(null)
   const [initialized, setInitialized] = useState(!supabase)
+  const [recovery, setRecovery] = useState(() => sessionStorage.getItem(RECOVERY_KEY) === '1')
 
   useEffect(() => {
     if (!supabase) return
@@ -19,9 +22,18 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       setInitialized(true)
     })
     // Jangan panggil fungsi supabase async di dalam callback ini (bisa deadlock) — cukup set state.
-    const { data } = supabase.auth.onAuthStateChange((_event, next) => {
+    const { data } = supabase.auth.onAuthStateChange((event, next) => {
       setSession(next)
       setInitialized(true)
+      // Dari link reset password: tandai (bertahan saat refresh) sampai password baru disimpan.
+      if (event === 'PASSWORD_RECOVERY') {
+        sessionStorage.setItem(RECOVERY_KEY, '1')
+        setRecovery(true)
+      }
+      if (event === 'SIGNED_OUT') {
+        sessionStorage.removeItem(RECOVERY_KEY)
+        setRecovery(false)
+      }
     })
     return () => {
       active = false
@@ -56,6 +68,11 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     queryClient.clear()
   }, [queryClient])
 
+  const endRecovery = useCallback(() => {
+    sessionStorage.removeItem(RECOVERY_KEY)
+    setRecovery(false)
+  }, [])
+
   const retry = useCallback(() => {
     void profileQuery.refetch()
   }, [profileQuery])
@@ -69,8 +86,10 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       signIn: signInWithPassword,
       signOut,
       retry,
+      recovery,
+      endRecovery,
     }),
-    [status, session, profileQuery.data, profileQuery.error, signOut, retry],
+    [status, session, profileQuery.data, profileQuery.error, signOut, retry, recovery, endRecovery],
   )
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>

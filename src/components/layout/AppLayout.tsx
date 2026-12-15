@@ -1,9 +1,12 @@
+import { useState } from 'react'
 import { NavLink, Outlet } from 'react-router'
+import { AccountSheet } from '../../features/auth/AccountSheet'
 import { useAuth } from '../../features/auth/auth-context'
 import { navForRole, ROLE_LABEL } from '../../features/auth/roles'
 
 export function AppLayout() {
-  const { profile, signOut } = useAuth()
+  const { profile } = useAuth()
+  const [accountOpen, setAccountOpen] = useState(false)
   if (!profile) return null
 
   return (
@@ -23,10 +26,10 @@ export function AppLayout() {
           </div>
           <button
             type="button"
-            onClick={() => void signOut()}
+            onClick={() => setAccountOpen(true)}
             className="shrink-0 rounded-full bg-white/10 px-3.5 py-1.5 text-sm ring-1 ring-white/20 transition hover:bg-white/20 active:scale-95"
           >
-            Keluar
+            Akun
           </button>
         </div>
         <nav className="no-scrollbar flex gap-1.5 overflow-x-auto px-3 pt-3 pb-3.5 text-sm">
@@ -49,6 +52,7 @@ export function AppLayout() {
       <main className="relative flex-1 overflow-auto p-4">
         <Outlet />
       </main>
+      <AccountSheet open={accountOpen} onClose={() => setAccountOpen(false)} />
     </div>
   )
 }

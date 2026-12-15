@@ -3,6 +3,8 @@ import { AppLayout } from '../components/layout/AppLayout'
 import { HomeRedirect, RequireAuth, RequireRole } from '../features/auth/guards'
 import { rolesFor } from '../features/auth/roles'
 import LoginPage from '../features/auth/LoginPage'
+import ForgotPasswordPage from '../features/auth/ForgotPasswordPage'
+import ResetPasswordPage from '../features/auth/ResetPasswordPage'
 import KasirPage from '../features/kasir/KasirPage'
 import AntreanPage from '../features/antrean/AntreanPage'
 import DashboardPage from '../features/dashboard/DashboardPage'
@@ -14,6 +16,8 @@ import ExpensesPage from '../features/expenses/ExpensesPage'
 
 export const router = createBrowserRouter([
   { path: '/login', element: <LoginPage /> },
+  { path: '/lupa-password', element: <ForgotPasswordPage /> },
+  { path: '/reset-password', element: <ResetPasswordPage /> },
   { path: '/s/:token', element: <PublicStatusPage /> },
   {
     element: (

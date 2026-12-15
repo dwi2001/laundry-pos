@@ -9,8 +9,11 @@ const buttonClass = 'rounded-lg border border-slate-300 px-4 py-2 font-medium te
 
 /** Wajib login + profil toko aktif. */
 export function RequireAuth({ children }: { children: ReactNode }) {
-  const { status, error, signOut, retry } = useAuth()
+  const { status, error, signOut, retry, recovery } = useAuth()
   const location = useLocation()
+
+  // Datang dari link reset password → wajib buat password baru dulu.
+  if (recovery && status !== 'signed_out' && status !== 'loading') return <Navigate to="/reset-password" replace />
 
   switch (status) {
     case 'loading':
