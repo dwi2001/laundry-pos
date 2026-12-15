@@ -16,6 +16,7 @@ export const ROUTES = [
   { path: '/pengeluaran', label: 'Pengeluaran', roles: ['owner', 'cashier'] },
   { path: '/dashboard', label: 'Dashboard', roles: ['owner'] },
   { path: '/master', label: 'Master', roles: ['owner', 'cashier'] },
+  { path: '/pengaturan', label: 'Pengaturan', roles: ['owner'] },
 ] as const satisfies ReadonlyArray<{ path: string; label: string; roles: readonly UserRole[] }>
 
 export type AppPath = (typeof ROUTES)[number]['path']

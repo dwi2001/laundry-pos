@@ -13,6 +13,7 @@ import OrdersPage from '../features/orders/OrdersPage'
 import OrderDetailPage from '../features/orders/OrderDetailPage'
 import PublicStatusPage from '../features/status/PublicStatusPage'
 import ExpensesPage from '../features/expenses/ExpensesPage'
+import SettingsPage from '../features/settings/SettingsPage'
 
 export const router = createBrowserRouter([
   { path: '/login', element: <LoginPage /> },
@@ -80,6 +81,14 @@ export const router = createBrowserRouter([
         element: (
           <RequireRole roles={rolesFor('/master')}>
             <MasterPage />
+          </RequireRole>
+        ),
+      },
+      {
+        path: '/pengaturan',
+        element: (
+          <RequireRole roles={rolesFor('/pengaturan')}>
+            <SettingsPage />
           </RequireRole>
         ),
       },

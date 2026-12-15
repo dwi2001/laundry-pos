@@ -4,7 +4,7 @@ import { printDoc, type PrintLine } from '../../../lib/escpos'
 import { formatDate, formatDateTime, formatPhone, formatRupiah } from '../../../lib/format'
 import { statusUrl } from '../receipt'
 
-type Store = Pick<StoreSettings, 'name' | 'phone' | 'address' | 'timezone'>
+type Store = Pick<StoreSettings, 'name' | 'phone' | 'address' | 'timezone'> & Partial<Pick<StoreSettings, 'paymentInfo' | 'receiptFooter'>>
 
 const describeItem = (i: OrderDetail['items'][number]) =>
   [i.item_type, i.brand, i.color, i.size].filter(Boolean).join(' ')
@@ -48,6 +48,7 @@ export function buildThermalReceipt(
     rule(),
     ...text(`Estimasi selesai: ${formatDate(o.estimated_done_on)}${o.is_express ? ' (EXPRESS)' : ''}`),
     ...(notes ? text(`Catatan: ${notes}`) : []),
+    ...(!paidOff && store.paymentInfo ? text(`Pembayaran: ${store.paymentInfo}`) : []),
   )
 
   if (o.public_token) {
@@ -57,6 +58,7 @@ export function buildThermalReceipt(
   lines.push(
     { kind: 'feed', lines: 1 },
     ...text('Terima kasih', { align: 'center', bold: true }),
+    ...(store.receiptFooter ? text(store.receiptFooter, { align: 'center' }) : []),
     { kind: 'feed', lines: 3 },
     { kind: 'cut' },
   )

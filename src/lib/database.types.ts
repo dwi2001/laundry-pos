@@ -305,14 +305,14 @@ isOneToOne: false
                   ]
                 },"stores": {
                   Row: {
-                    "address": string | null,"created_at": string,"express_surcharge": number,"id": string,"name": string,"order_prefix": string,"phone": string | null,"pickup_reminder_days": number,"timezone": string,"updated_at": string
+                    "address": string | null,"created_at": string,"express_surcharge": number,"id": string,"name": string,"order_prefix": string,"payment_info": string | null,"phone": string | null,"pickup_reminder_days": number,"receipt_footer": string | null,"timezone": string,"updated_at": string,"wa_templates": NonNullable<Json>
                   }
                   ComputedFields: never
                   Insert: {
-                    "address"?: string | null,"created_at"?: string,"express_surcharge"?: number,"id"?: string,"name": string,"order_prefix"?: string,"phone"?: string | null,"pickup_reminder_days"?: number,"timezone"?: string,"updated_at"?: string
+                    "address"?: string | null,"created_at"?: string,"express_surcharge"?: number,"id"?: string,"name": string,"order_prefix"?: string,"payment_info"?: string | null,"phone"?: string | null,"pickup_reminder_days"?: number,"receipt_footer"?: string | null,"timezone"?: string,"updated_at"?: string,"wa_templates"?: NonNullable<Json>
                   }
                   Update: {
-                    "address"?: string | null,"created_at"?: string,"express_surcharge"?: number,"id"?: string,"name"?: string,"order_prefix"?: string,"phone"?: string | null,"pickup_reminder_days"?: number,"timezone"?: string,"updated_at"?: string
+                    "address"?: string | null,"created_at"?: string,"express_surcharge"?: number,"id"?: string,"name"?: string,"order_prefix"?: string,"payment_info"?: string | null,"phone"?: string | null,"pickup_reminder_days"?: number,"receipt_footer"?: string | null,"timezone"?: string,"updated_at"?: string,"wa_templates"?: NonNullable<Json>
                   }
                   Relationships: [
                     
@@ -405,6 +405,9 @@ isOneToOne: false
                            },
 "update_staff":
 { Args: { "p_full_name": string,"p_id": string,"p_is_active": boolean,"p_role": Database["public"]['Enums']["user_role"] }; Returns: Json
+                           },
+"update_store_settings":
+{ Args: { "p": Json }; Returns: Json
                            }
           }
           Enums: {

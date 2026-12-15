@@ -68,11 +68,19 @@ export async function uploadPhotoBlob(
   }
 }
 
-/** Hapus foto (owner/kasir): catatan lewat RPC, lalu file di Storage. File yang tertinggal dibersihkan cleanup-photos. */
-export async function deleteItemPhoto(photo: Pick<ItemPhoto, 'id' | 'storage_key'>): Promise<RpcResult<Tables<'item_photos'>>> {
-  const result = await callRpc<Tables<'item_photos'>, 'delete_item_photo'>('delete_item_photo', { p_id: photo.id })
-  await getSupabase().storage.from(PHOTO_BUCKET).remove([photo.storage_key])
-  return result
+/** Foto = bukti kondisi: hanya pengunggahnya yang bisa membatalkan, dalam sekian menit setelah upload. */
+export const PHOTO_UNDO_MINUTES = 10
+
+export function canUndoPhoto(photo: Pick<ItemPhoto, 'created_by' | 'created_at'>, userId: string | undefined, now = Date.now()): boolean {
+  return !!userId && photo.created_by === userId && now - new Date(photo.created_at).getTime() < PHOTO_UNDO_MINUTES * 60_000
+}
+
+/**
+ * Batalkan foto lewat RPC (backend mengecek aturan yang sama). File di Storage tidak dihapus dari sini
+ * (izin hapus langsung ditutup); file tanpa catatan dibersihkan cleanup-photos dalam ±1 jam.
+ */
+export function deleteItemPhoto(photo: Pick<ItemPhoto, 'id'>): Promise<RpcResult<Tables<'item_photos'>>> {
+  return callRpc<Tables<'item_photos'>, 'delete_item_photo'>('delete_item_photo', { p_id: photo.id })
 }
 
 const CLEANUP_KEY = 'photo-cleanup-day'

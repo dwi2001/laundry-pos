@@ -50,7 +50,8 @@ Semua tabel punya `store_id` (otomatis terisi dari user login) dan dibatasi RLS 
 | `delete_expense(id)` | Hapus pengeluaran (owner) |
 | `list_staff()` · `update_staff(id, full_name, role, is_active)` | Daftar akun toko (+ email) & ubah nama/role/status (owner; tidak bisa untuk akun sendiri) |
 | `import_customers(rows)` · `import_services(rows)` · `import_orders(orders)` | Import CSV dari spreadsheet lama (owner); atomik, nota yang sudah ada dilewati |
-| `add_item_photo(item_id, kind, storage_key)` · `delete_item_photo(id)` | Catat foto barang setelah upload ke Storage (semua role) / hapus (owner, kasir) |
+| `add_item_photo(item_id, kind, storage_key)` · `delete_item_photo(id)` | Catat foto barang setelah upload (semua role) / batalkan foto sendiri ≤ 10 menit (foto lain terkunci sebagai bukti) |
+| `update_store_settings(p)` | Pengaturan toko (owner): identitas, info bayar, catatan kaki, prefix nota, express, batas hari, template WA |
 
 View `order_summaries`: subtotal, total, dibayar, sisa, `order_status`, `payment_status` per nota.
 
@@ -85,6 +86,14 @@ harga diambil dari kolom Harga spreadsheet; "Dibayar" dicatat sebagai 1 pembayar
 Bucket privat Supabase Storage `item-photos` (gratis 1 GB), path `{store_id}/{order_item_id}/{uuid}.webp`.
 Foto dikompres di browser (WebP, sisi terpanjang 1600 px, ±150–300 KB) lalu ditampilkan lewat URL sementara (1 jam).
 Dengan aturan hapus 14 hari, pemakaian diperkirakan stabil ±200–300 MB.
+Foto adalah **bukti kondisi barang**: setelah tersimpan tidak bisa dihapus siapa pun (termasuk owner), kecuali
+pengunggahnya membatalkan dalam 10 menit (salah foto). Hapus langsung lewat Storage API ditutup.
+
+## Template pesan WA
+
+Pengaturan (owner) → Template pesan WhatsApp: **Nota order**, **Siap diambil**, **Pengingat belum diambil**.
+Placeholder `{pelanggan}`, `{no_nota}`, `{toko}`, `{total}`, `{sisa}`, `{link_status}`, dll. (daftar di `features/orders/messages.ts`);
+baris yang placeholder-nya kosong disembunyikan. Template kosong / sama dengan default = pakai default aplikasi.
 
 ## Script
 

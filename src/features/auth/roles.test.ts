@@ -3,7 +3,7 @@ import { homePathForRole, navForRole, safeRedirect } from './roles'
 
 describe('navForRole', () => {
   it('owner melihat semua menu', () => {
-    expect(navForRole('owner').map((r) => r.path)).toEqual(['/kasir', '/order', '/antrean', '/pengeluaran', '/dashboard', '/master'])
+    expect(navForRole('owner').map((r) => r.path)).toEqual(['/kasir', '/order', '/antrean', '/pengeluaran', '/dashboard', '/master', '/pengaturan'])
   })
   it('kasir tidak melihat dashboard', () => {
     expect(navForRole('cashier').map((r) => r.path)).toEqual(['/kasir', '/order', '/antrean', '/pengeluaran', '/master'])

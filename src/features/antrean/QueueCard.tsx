@@ -5,6 +5,7 @@ import { listItemPhotos } from '../../api/photos'
 import { ItemPhotos } from '../../components/photo/ItemPhotos'
 import { Loading } from '../../components/ui/Loading'
 import { Modal } from '../../components/ui/Modal'
+import { useAuth } from '../auth/auth-context'
 import type { QueueItem } from '../../api/queue'
 import { Badge } from '../../components/ui/Badge'
 import { Button } from '../../components/ui/Button'
@@ -68,14 +69,15 @@ export function QueueCard({ item, role, today, busy, onAction }: Props) {
           ))}
       </div>
       <Modal open={photosOpen} title={`Foto · ${item.tag_code}`} onClose={() => setPhotosOpen(false)}>
-        {photosOpen && <PhotosSheet item={item} canDelete={role !== 'technician'} />}
+        {photosOpen && <PhotosSheet item={item} />}
       </Modal>
     </Card>
   )
 }
 
-function PhotosSheet({ item, canDelete }: { item: QueueItem; canDelete: boolean }) {
+function PhotosSheet({ item }: { item: QueueItem }) {
   const queryClient = useQueryClient()
+  const { profile } = useAuth()
   const { data, isPending, error } = useQuery({
     queryKey: ['photos', 'item', item.id],
     queryFn: () => listItemPhotos([item.id]),
@@ -90,7 +92,7 @@ function PhotosSheet({ item, canDelete }: { item: QueueItem; canDelete: boolean 
         item={item}
         photos={data}
         kinds={['before', 'after']}
-        canDelete={canDelete}
+        userId={profile?.id}
         onChanged={() => {
           void queryClient.invalidateQueries({ queryKey: ['photos'] })
           void queryClient.invalidateQueries({ queryKey: ['queue'] })

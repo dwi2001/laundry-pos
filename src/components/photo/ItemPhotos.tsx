@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { useMutation } from '@tanstack/react-query'
-import { deleteItemPhoto, PHOTO_RETENTION_DAYS, uploadItemPhoto, type ItemPhoto, type PhotoKind } from '../../api/photos'
+import { canUndoPhoto, deleteItemPhoto, PHOTO_RETENTION_DAYS, PHOTO_UNDO_MINUTES, uploadItemPhoto, type ItemPhoto, type PhotoKind } from '../../api/photos'
 import { formatDateTime } from '../../lib/format'
 import { Button } from '../ui/Button'
 import { FieldError } from '../ui/Field'
@@ -19,13 +19,14 @@ interface Props {
   photos: ItemPhoto[]
   /** Jenis yang ditawarkan tombol tambah (teknisi: sesudah; kasir: sebelum & sesudah). */
   kinds?: PhotoKind[]
-  canDelete: boolean
+  /** User yang sedang login: hanya pengunggah yang bisa membatalkan fotonya (≤ 10 menit). */
+  userId: string | undefined
   /** Dipanggil setelah upload / hapus berhasil (untuk refetch daftar foto). */
   onChanged: () => void
 }
 
 /** Galeri foto satu barang + tombol ambil foto (kamera HP) + penampil besar. */
-export function ItemPhotos({ item, photos, kinds = ['before', 'after'], canDelete, onChanged }: Props) {
+export function ItemPhotos({ item, photos, kinds = ['before', 'after'], userId, onChanged }: Props) {
   const [kind, setKind] = useState<PhotoKind>(kinds[0])
   /** Jenis foto yang sedang dipilih sumbernya (kamera / galeri). */
   const [choosing, setChoosing] = useState<PhotoKind | null>(null)
@@ -101,17 +102,22 @@ export function ItemPhotos({ item, photos, kinds = ['before', 'after'], canDelet
               {viewing.created_by_profile ? ` · oleh ${viewing.created_by_profile.full_name}` : ''} · dihapus otomatis{' '}
               {PHOTO_RETENTION_DAYS} hari setelah barang diambil
             </p>
+            <p className="text-xs text-slate-500">
+              {canUndoPhoto(viewing, userId)
+                ? `Salah foto? Bisa dibatalkan dalam ${PHOTO_UNDO_MINUTES} menit setelah diambil.`
+                : '🔒 Terkunci sebagai bukti kondisi barang.'}
+            </p>
             <FieldError message={remove.error?.message} />
             <div className="flex gap-2">
               {viewing.url && <ShareButton url={viewing.url} name={`${item.tag_code}-${viewing.kind}`} />}
-              {canDelete && (
+              {canUndoPhoto(viewing, userId) && (
                 <Button
                   variant="ghost"
                   className="text-red-600 hover:bg-red-50"
                   disabled={remove.isPending}
                   onClick={() => remove.mutate(viewing)}
                 >
-                  {remove.isPending ? 'Menghapus…' : 'Hapus'}
+                  {remove.isPending ? 'Membatalkan…' : 'Batalkan foto'}
                 </Button>
               )}
             </div>

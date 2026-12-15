@@ -4,7 +4,7 @@ begin;
 create extension if not exists pgtap with schema extensions;
 set search_path = public, extensions;
 
-select plan(16);
+select plan(19);
 
 create schema tests;
 grant usage, create on schema tests to authenticated, service_role;
@@ -45,8 +45,18 @@ select throws_ok($$ select public.add_item_photo(gen_random_uuid(), 'before', 'x
   'P0002', 'Barang tidak ditemukan.', 'barang tidak ada');
 select throws_ok($$ insert into public.item_photos (order_item_id, kind, storage_key) values ((select id from tests.i), 'before', 'x') $$,
   '42501', null, 'insert langsung ditolak');
+-- Foto = bukti: selain pengunggah (dalam 10 menit) tidak ada yang bisa menghapus, termasuk owner.
+select tests.login('aaaaaaaa-0000-0000-0000-000000000002');
 select throws_ok($$ select public.delete_item_photo((select id from public.item_photos where order_item_id = (select id from tests.i))) $$,
-  '42501', 'Anda tidak punya akses untuk aksi ini.', 'teknisi tidak boleh menghapus');
+  '42501', 'Foto sudah terkunci sebagai bukti kondisi barang. Foto dihapus otomatis 14 hari setelah barang diambil.',
+  'kasir tidak bisa menghapus foto orang lain');
+select tests.login('aaaaaaaa-0000-0000-0000-000000000001');
+select throws_ok($$ select public.delete_item_photo((select id from public.item_photos where order_item_id = (select id from tests.i))) $$,
+  '42501', null, 'owner pun tidak bisa menghapus foto orang lain');
+reset role;
+select is((select count(*)::int from pg_policies where schemaname = 'storage' and tablename = 'objects' and cmd = 'DELETE'
+             and policyname like 'item_photos%'), 0, 'tidak ada policy hapus file langsung di Storage');
+select tests.login('aaaaaaaa-0000-0000-0000-000000000003');
 
 -- ========== Fungsi cleanup hanya untuk service role ==========
 select throws_ok($$ select * from public.photos_due_for_cleanup() $$, '42501', null, 'authenticated tidak bisa memanggil cleanup');
@@ -89,18 +99,24 @@ set local role service_role;
 select is((select count(*)::int from public.photos_due_for_cleanup() where storage_key = (select key from tests.k)), 1,
   'batal 20 hari lalu: dihapus');
 
--- ========== Owner/kasir menghapus ==========
+-- ========== Pengunggah membatalkan (≤ 10 menit) ==========
 reset role;
-select tests.login('aaaaaaaa-0000-0000-0000-000000000002');
+update public.item_photos set created_at = now() - interval '11 minutes' where storage_key = (select key from tests.k);
+select tests.login('aaaaaaaa-0000-0000-0000-000000000003');
+select throws_ok($$ select public.delete_item_photo((select id from public.item_photos where storage_key = (select key from tests.k))) $$,
+  '42501', null, 'lewat 10 menit: pengunggah pun tidak bisa menghapus');
+reset role;
+update public.item_photos set created_at = now() - interval '2 minutes' where storage_key = (select key from tests.k);
+select tests.login('aaaaaaaa-0000-0000-0000-000000000003');
 select is(public.delete_item_photo((select id from public.item_photos where storage_key = (select key from tests.k))) ->> 'message',
-  'Foto dihapus.', 'kasir menghapus catatan foto');
+  'Foto dibatalkan.', 'pengunggah membatalkan fotonya dalam 10 menit');
 
 -- File tanpa catatan = orphan (setelah 1 hari)
 reset role;
-update storage.objects set created_at = now() - interval '2 days' where name = (select key from tests.k);
+update storage.objects set created_at = now() - interval '2 hours' where name = (select key from tests.k);
 set local role service_role;
 select is((select count(*)::int from public.orphan_photo_objects() where name = (select key from tests.k)), 1,
-  'file tanpa catatan > 1 hari terdeteksi orphan');
+  'file tanpa catatan > 1 jam terdeteksi orphan');
 select is(public.delete_photo_records(array[gen_random_uuid()]), 0, 'delete_photo_records aman untuk id yang tidak ada');
 
 select * from finish();

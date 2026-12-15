@@ -17,28 +17,8 @@ export type OrderItem = Tables<'order_items'> & {
   status_logs: StatusLog[]
 }
 
-export interface StoreSettings {
-  name: string
-  phone: string | null
-  address: string | null
-  expressSurcharge: number
-  timezone: string
-}
-
-export async function getStoreSettings(): Promise<StoreSettings> {
-  const { data, error } = await getSupabase()
-    .from('stores')
-    .select('name, phone, address, express_surcharge, timezone')
-    .single()
-  if (error) throw toAppError(error)
-  return {
-    name: data.name,
-    phone: data.phone,
-    address: data.address,
-    expressSurcharge: Number(data.express_surcharge),
-    timezone: data.timezone,
-  }
-}
+// Pengaturan toko dipindah ke api/store.ts; diekspor ulang agar import lama tetap jalan.
+export { getStoreSettings, type StoreSettings } from './store'
 
 export interface NewOrderItem {
   item_type: string

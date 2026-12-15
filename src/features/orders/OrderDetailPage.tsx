@@ -19,7 +19,7 @@ import { StatusHistory } from './StatusHistory'
 import { listItemPhotos } from '../../api/photos'
 import { ItemPhotos } from '../../components/photo/ItemPhotos'
 import { PrintModal, type PrintDoc } from './print/PrintModal'
-import { buildReceiptText, statusUrl } from './receipt'
+import { buildMessage, isOverdueForPickup, statusUrl } from './messages'
 
 export default function OrderDetailPage() {
   const { id = '' } = useParams()
@@ -55,7 +55,10 @@ export default function OrderDetailPage() {
   const o = detail.summary
   const cancelled = o.cancelled_at !== null
   const origin = window.location.origin
-  const receipt = storeQuery.data ? buildReceiptText(detail, storeQuery.data, origin) : null
+  const store = storeQuery.data
+  const receipt = store ? buildMessage('receipt', detail, store, origin) : null
+  const hasReady = !cancelled && detail.items.some((i) => i.status === 'done')
+  const overdue = store ? hasReady && isOverdueForPickup(detail, store.pickupReminderDays) : false
 
   return (
     <div className="mx-auto max-w-3xl space-y-3 pb-6">
@@ -110,7 +113,7 @@ export default function OrderDetailPage() {
                 <ItemPhotos
                   item={item}
                   photos={(photosQuery.data ?? []).filter((p) => p.order_item_id === item.id)}
-                  canDelete={profile?.role === 'owner' || profile?.role === 'cashier'}
+                  userId={profile?.id}
                   onChanged={() => void queryClient.invalidateQueries({ queryKey: ['photos', id] })}
                 />
               </div>
@@ -191,6 +194,18 @@ export default function OrderDetailPage() {
           </WhatsAppButton>
         ) : (
           <Loading label="Menyiapkan nota…" />
+        )}
+        {store && o.customer_phone && hasReady && (
+          <div className={`grid gap-2 ${overdue ? 'grid-cols-2' : ''}`}>
+            <WhatsAppButton phone={o.customer_phone} text={buildMessage('ready', detail, store, origin)} className="w-full">
+              Kabari siap diambil
+            </WhatsAppButton>
+            {overdue && (
+              <WhatsAppButton phone={o.customer_phone} text={buildMessage('reminder', detail, store, origin)} className="w-full">
+                Ingatkan ambil barang
+              </WhatsAppButton>
+            )}
+          </div>
         )}
         {o.public_token && (
           <p className="text-xs break-all text-slate-500">

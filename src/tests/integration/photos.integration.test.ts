@@ -17,7 +17,7 @@ const JPEG = Uint8Array.from(atob(
 describe.skipIf(!run)('foto barang (Supabase lokal + Storage)', () => {
   afterAll(() => signOut())
 
-  it('teknisi upload foto, kasir melihat & menghapus; cleanup bisa dipanggil tanpa login', async () => {
+  it('teknisi upload foto, kasir melihat tapi tidak bisa menghapus, pengunggah membatalkan; cleanup bisa dipanggil tanpa login', async () => {
     await signInWithPassword('kasir@laundry.local', 'password123')
     const [services, [customer]] = await Promise.all([listServices(), searchCustomers('Budi')])
     const { data: order } = await createOrder({
@@ -43,7 +43,16 @@ describe.skipIf(!run)('foto barang (Supabase lokal + Storage)', () => {
     expect(img.ok).toBe(true)
     expect(img.headers.get('content-type')).toBe('image/jpeg')
 
-    expect((await deleteItemPhoto(photo)).message).toBe('Foto dihapus.')
+    // Foto = bukti: kasir tidak bisa menghapus foto teknisi, baik lewat RPC maupun langsung di Storage.
+    await expect(deleteItemPhoto(photo)).rejects.toThrow('Foto sudah terkunci sebagai bukti kondisi barang.')
+    const { data: removed } = await getSupabase().storage.from('item-photos').remove([photo.storage_key])
+    expect(removed).toEqual([])
+    expect(await listItemPhotos([item.id])).toHaveLength(1)
+
+    // Pengunggah membatalkan fotonya sendiri (masih dalam 10 menit).
+    await signOut()
+    await signInWithPassword('teknisi@laundry.local', 'password123')
+    expect((await deleteItemPhoto(photo)).message).toBe('Foto dibatalkan.')
     expect(await listItemPhotos([item.id])).toEqual([])
 
     const res = await fetch(`${import.meta.env.VITE_SUPABASE_URL}/functions/v1/cleanup-photos`, { method: 'POST' })
