@@ -449,6 +449,10 @@
     }
   },
 
+  // cleanup-photos dipanggil tanpa login (keep-alive harian); aman karena hanya menghapus foto yang sudah lewat aturan 14 hari.
+  "functions": {
+    "cleanup-photos": { "verify_jwt": false }
+  },
   "edge_runtime": {
     "enabled": true,
     // Supported request policies: `oneshot`, `per_worker`.

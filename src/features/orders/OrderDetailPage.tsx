@@ -16,6 +16,8 @@ import { ITEM_STATUS_LABEL, METHOD_LABEL, ORDER_STATUS_LABEL, PAYMENT_STATUS_LAB
 import { PaymentModal } from './PaymentModal'
 import { changedBy } from './history'
 import { StatusHistory } from './StatusHistory'
+import { listItemPhotos } from '../../api/photos'
+import { ItemPhotos } from '../../components/photo/ItemPhotos'
 import { PrintModal, type PrintDoc } from './print/PrintModal'
 import { buildReceiptText, statusUrl } from './receipt'
 
@@ -31,6 +33,13 @@ export default function OrderDetailPage() {
 
   const detailQuery = useQuery({ queryKey: ['order', id], queryFn: () => getOrderDetail(id) })
   const storeQuery = useQuery({ queryKey: ['store-settings'], queryFn: getStoreSettings, staleTime: 5 * 60_000 })
+  const itemIds = detailQuery.data?.items.map((it) => it.id) ?? []
+  const photosQuery = useQuery({
+    queryKey: ['photos', id],
+    queryFn: () => listItemPhotos(itemIds),
+    enabled: itemIds.length > 0,
+    staleTime: 30 * 60_000, // URL foto berlaku 1 jam
+  })
 
   if (detailQuery.error) {
     return (
@@ -97,6 +106,14 @@ export default function OrderDetailPage() {
                 ))}
               </ul>
               {item.initial_condition && <p className="mt-1 text-xs text-slate-500">Kondisi awal: {item.initial_condition}</p>}
+              <div className="mt-2">
+                <ItemPhotos
+                  item={item}
+                  photos={(photosQuery.data ?? []).filter((p) => p.order_item_id === item.id)}
+                  canDelete={profile?.role === 'owner' || profile?.role === 'cashier'}
+                  onChanged={() => void queryClient.invalidateQueries({ queryKey: ['photos', id] })}
+                />
+              </div>
               {item.status === 'picked_up' && (
                 <p className="mt-1 text-xs font-medium text-slate-700">
                   Diambil {formatDateTime(item.picked_up_at)} · diserahkan oleh{' '}

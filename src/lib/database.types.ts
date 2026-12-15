@@ -343,7 +343,10 @@ isOneToOne: false
                 }
           }
           Functions: {
-            "add_payment":
+            "add_item_photo":
+{ Args: { "p_item_id": string,"p_kind": Database["public"]['Enums']["photo_kind"],"p_storage_key": string }; Returns: Json
+                           },
+"add_payment":
 { Args: { "p_amount": number,"p_is_refund"?: boolean,"p_method": Database["public"]['Enums']["payment_method"],"p_notes"?: string,"p_order_id": string }; Returns: Json
                            },
 "create_order":
@@ -351,6 +354,12 @@ isOneToOne: false
                            },
 "delete_expense":
 { Args: { "p_id": string }; Returns: Json
+                           },
+"delete_item_photo":
+{ Args: { "p_id": string }; Returns: Json
+                           },
+"delete_photo_records":
+{ Args: { "p_ids": (string)[] }; Returns: number
                            },
 "get_dashboard":
 { Args: { "p_from": string,"p_to": string }; Returns: Json
@@ -361,6 +370,16 @@ isOneToOne: false
 "list_staff":
 { Args: Record<PropertyKey, never>; Returns: {
               "created_at": string,"email": string,"full_name": string,"id": string,"is_active": boolean,"last_sign_in_at": string,"role": Database["public"]['Enums']["user_role"]
+            }[]
+                           },
+"orphan_photo_objects":
+{ Args: { "p_limit"?: number }; Returns: {
+              "name": string
+            }[]
+                           },
+"photos_due_for_cleanup":
+{ Args: { "p_days"?: number,"p_limit"?: number }; Returns: {
+              "id": string,"storage_key": string
             }[]
                            },
 "save_customer":

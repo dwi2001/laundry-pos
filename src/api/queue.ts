@@ -14,12 +14,14 @@ export type QueueItem = Tables<'order_items'> & {
     customer: Pick<Tables<'customers'>, 'name'> | null
   }
   order_item_services: Pick<Tables<'order_item_services'>, 'service_name'>[]
+  item_photos: { count: number }[]
 }
 
 const QUEUE_SELECT = `*,
   order:orders!order_items_order_id_store_id_fkey(id, order_number, is_express, estimated_done_on, received_at,
     customer:customers!orders_customer_id_store_id_fkey(name)),
-  order_item_services(service_name)`
+  order_item_services(service_name),
+  item_photos(count)`
 
 /** Barang aktif di board, urut estimasi selesai terdekat (express & terlambat naik ke atas). */
 export async function listQueue(): Promise<QueueItem[]> {

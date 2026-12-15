@@ -1,4 +1,5 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
+import { runDailyPhotoCleanup } from '../../api/photos'
 import { NavLink, Outlet } from 'react-router'
 import { AccountSheet } from '../../features/auth/AccountSheet'
 import { useAuth } from '../../features/auth/auth-context'
@@ -7,6 +8,8 @@ import { navForRole, ROLE_LABEL } from '../../features/auth/roles'
 export function AppLayout() {
   const { profile } = useAuth()
   const [accountOpen, setAccountOpen] = useState(false)
+  // Hapus foto yang sudah lewat 14 hari setelah diambil (maks. 1x sehari per perangkat).
+  useEffect(() => runDailyPhotoCleanup(new Date().toLocaleDateString('en-CA')), [])
   if (!profile) return null
 
   return (

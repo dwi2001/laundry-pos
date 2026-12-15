@@ -1,4 +1,10 @@
+import { useState } from 'react'
+import { useQuery, useQueryClient } from '@tanstack/react-query'
 import type { UserRole } from '../../api/auth'
+import { listItemPhotos } from '../../api/photos'
+import { ItemPhotos } from '../../components/photo/ItemPhotos'
+import { Loading } from '../../components/ui/Loading'
+import { Modal } from '../../components/ui/Modal'
 import type { QueueItem } from '../../api/queue'
 import { Badge } from '../../components/ui/Badge'
 import { Button } from '../../components/ui/Button'
@@ -19,6 +25,8 @@ export function QueueCard({ item, role, today, busy, onAction }: Props) {
   const actions = actionsFor(item.status, role)
   const primary = actions.find((a) => a.tone === 'primary')
   const secondary = actions.filter((a) => a !== primary)
+  const photoCount = item.item_photos[0]?.count ?? 0
+  const [photosOpen, setPhotosOpen] = useState(false)
 
   return (
     <Card as="li" className={due === 'late' ? 'border-red-300' : ''}>
@@ -37,8 +45,10 @@ export function QueueCard({ item, role, today, busy, onAction }: Props) {
         {item.order.customer?.name ?? '-'} · Estimasi {formatDate(item.order.estimated_done_on)}
       </p>
 
-      {actions.length > 0 && (
-        <div className="mt-3 flex flex-wrap gap-2">
+      <div className="mt-3 flex flex-wrap gap-2">
+          <Button size="sm" variant="secondary" onClick={() => setPhotosOpen(true)}>
+            Foto{photoCount > 0 ? ` (${photoCount})` : ''}
+          </Button>
           {primary && (
             <Button size="sm" disabled={busy} onClick={() => onAction(item, primary)} className="flex-1">
               {primary.label}
@@ -56,8 +66,36 @@ export function QueueCard({ item, role, today, busy, onAction }: Props) {
               {a.label}
             </Button>
           ))}
-        </div>
-      )}
+      </div>
+      <Modal open={photosOpen} title={`Foto · ${item.tag_code}`} onClose={() => setPhotosOpen(false)}>
+        {photosOpen && <PhotosSheet item={item} canDelete={role !== 'technician'} />}
+      </Modal>
     </Card>
+  )
+}
+
+function PhotosSheet({ item, canDelete }: { item: QueueItem; canDelete: boolean }) {
+  const queryClient = useQueryClient()
+  const { data, isPending, error } = useQuery({
+    queryKey: ['photos', 'item', item.id],
+    queryFn: () => listItemPhotos([item.id]),
+    staleTime: 30 * 60_000,
+  })
+  if (isPending) return <Loading />
+  if (error) return <p className="text-sm text-red-600">{error.message}</p>
+  return (
+    <div className="space-y-2">
+      <p className="text-sm text-slate-600">{[item.item_type, item.brand, item.color].filter(Boolean).join(' · ')}</p>
+      <ItemPhotos
+        item={item}
+        photos={data}
+        kinds={['before', 'after']}
+        canDelete={canDelete}
+        onChanged={() => {
+          void queryClient.invalidateQueries({ queryKey: ['photos'] })
+          void queryClient.invalidateQueries({ queryKey: ['queue'] })
+        }}
+      />
+    </div>
   )
 }

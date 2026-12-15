@@ -49,6 +49,7 @@ Semua tabel punya `store_id` (otomatis terisi dari user login) dan dibatasi RLS 
 | `save_expense(category, amount, spent_on, description, id)` | Catat pengeluaran (kasir & owner) / ubah (owner). Tanggal tidak boleh di masa depan |
 | `delete_expense(id)` | Hapus pengeluaran (owner) |
 | `list_staff()` · `update_staff(id, full_name, role, is_active)` | Daftar akun toko (+ email) & ubah nama/role/status (owner; tidak bisa untuk akun sendiri) |
+| `add_item_photo(item_id, kind, storage_key)` · `delete_item_photo(id)` | Catat foto barang setelah upload ke Storage (semua role) / hapus (owner, kasir) |
 
 View `order_summaries`: subtotal, total, dibayar, sisa, `order_status`, `payment_status` per nota.
 
@@ -61,10 +62,21 @@ Owner pertama sebuah toko dibuat lewat dashboard Supabase / Admin API dengan
 `supabase/functions/admin-users`: aksi yang butuh Admin API (service role), khusus owner: **buat akun** dan **reset password** staf.
 Service role key disediakan otomatis oleh Supabase di function, dan tidak pernah ada di frontend.
 
+`supabase/functions/cleanup-photos`: hapus otomatis foto barang **14 hari setelah Diambil / Batal**, plus file yatim di bucket.
+Tanpa login (`verify_jwt: false`); aman karena hanya menghapus yang sudah lewat aturan. Dipanggil aplikasi (maks. 1x sehari per
+perangkat) dan workflow keep-alive harian. Foto tidak pernah dihapus selama barang masih aktif, belum diambil, atau Komplain.
+
 ```bash
-pnpm exec supabase functions serve                 # lokal (perlu untuk pnpm test:integration)
-pnpm exec supabase functions deploy admin-users    # production
+pnpm exec supabase functions serve                                      # lokal (perlu untuk pnpm test:integration)
+pnpm exec supabase functions deploy admin-users                         # production
+pnpm exec supabase functions deploy cleanup-photos --no-verify-jwt      # production
 ```
+
+## Foto barang
+
+Bucket privat Supabase Storage `item-photos` (gratis 1 GB), path `{store_id}/{order_item_id}/{uuid}.webp`.
+Foto dikompres di browser (WebP, sisi terpanjang 1600 px, ±150–300 KB) lalu ditampilkan lewat URL sementara (1 jam).
+Dengan aturan hapus 14 hari, pemakaian diperkirakan stabil ±200–300 MB.
 
 ## Script
 
