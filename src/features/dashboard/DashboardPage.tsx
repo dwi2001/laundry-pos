@@ -103,7 +103,7 @@ function Stat({ label, value, sub, tone = '', to }: { label: string; value: Reac
     </>
   )
   return to ? (
-    <Link to={to} className="block rounded-xl border border-slate-200 bg-white p-4 hover:border-brand">
+    <Link to={to} className="block surface surface-link rounded-2xl p-4">
       {body}
     </Link>
   ) : (
@@ -140,7 +140,7 @@ function Attention({ data }: { data: Dashboard }) {
 
 function QueueCard({ queue }: { queue: Dashboard['queue'] }) {
   return (
-    <Link to="/antrean" className="block rounded-xl border border-slate-200 bg-white p-4 hover:border-brand">
+    <Link to="/antrean" className="block surface surface-link rounded-2xl p-4">
       <p className="mb-2 text-sm font-medium text-slate-700">Antrean saat ini</p>
       <dl className="grid grid-cols-5 gap-2 text-center">
         {QUEUE_ORDER.map((s) => (

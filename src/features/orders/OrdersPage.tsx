@@ -71,7 +71,7 @@ export default function OrdersPage() {
       <ul className={`space-y-2 ${isFetching ? 'opacity-70' : ''}`}>
         {data?.map((o) => (
           <li key={o.id}>
-            <Link to={`/order/${o.id}`} className="block rounded-xl border border-slate-200 bg-white px-4 py-3 hover:border-brand">
+            <Link to={`/order/${o.id}`} className="block surface surface-link rounded-2xl px-4 py-3">
               <div className="flex items-start justify-between gap-3">
                 <div className="min-w-0">
                   <p className="font-mono text-sm font-semibold">{o.order_number}</p>

@@ -81,7 +81,7 @@ export function StaffTab({ selfId }: { selfId: string }) {
       {error && <Alert>{error.message}</Alert>}
       {isPending && <Loading />}
 
-      <ul className="divide-y divide-slate-200 overflow-hidden rounded-xl border border-slate-200 bg-white">
+      <ul className="divide-y divide-slate-100 surface overflow-hidden rounded-2xl">
         {data?.map((s) => (
           <li key={s.id} className={`flex flex-wrap items-center gap-x-3 gap-y-1 px-4 py-3 ${s.is_active ? '' : 'bg-slate-50'}`}>
             <div className="min-w-0 flex-1">

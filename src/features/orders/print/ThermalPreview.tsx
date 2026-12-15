@@ -3,7 +3,7 @@ import type { PrintLine } from '../../../lib/escpos'
 /** Pratinjau kertas thermal: 1 karakter = 1 kolom monospace, teks besar = 2x lebar & tinggi. */
 export function ThermalPreview({ lines, cols }: { lines: PrintLine[]; cols: number }) {
   return (
-    <div className="max-h-[55vh] overflow-auto rounded-lg bg-slate-100 p-3">
+    <div className="no-scrollbar max-h-[55vh] overflow-auto rounded-xl bg-slate-100 p-3">
       <div
         aria-label="Pratinjau cetak"
         className="mx-auto bg-white px-2 py-3 font-mono leading-[1.35] text-black shadow"

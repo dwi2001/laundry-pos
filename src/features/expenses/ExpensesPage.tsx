@@ -90,7 +90,7 @@ export default function ExpensesPage() {
       </div>
 
       {month && (
-        <div className="flex items-center justify-between gap-2 rounded-xl border border-slate-200 bg-white px-2 py-1.5">
+        <div className="flex items-center justify-between gap-2 surface rounded-2xl px-2 py-1.5">
           <Button variant="ghost" size="sm" aria-label="Bulan sebelumnya" onClick={() => setMonth(shiftMonth(month, -1))}>
             ‹
           </Button>
@@ -134,7 +134,7 @@ export default function ExpensesPage() {
                   <span>{formatDate(g.date)}</span>
                   <span className="tabular-nums">{formatRupiah(g.total)}</span>
                 </div>
-                <ul className="divide-y divide-slate-100 overflow-hidden rounded-xl border border-slate-200 bg-white">
+                <ul className="divide-y divide-slate-100 surface overflow-hidden rounded-2xl">
                   {g.rows.map((e) => (
                     <li key={e.id} className="flex items-center gap-3 px-4 py-3">
                       <div className="min-w-0 flex-1">

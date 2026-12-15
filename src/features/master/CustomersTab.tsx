@@ -68,7 +68,7 @@ export function CustomersTab() {
       )}
 
       <ul
-        className={`divide-y divide-slate-200 overflow-hidden rounded-xl border border-slate-200 bg-white ${isFetching ? 'opacity-70' : ''}`}
+        className={`divide-y divide-slate-100 surface overflow-hidden rounded-2xl ${isFetching ? 'opacity-70' : ''}`}
       >
         {data?.map((c) => (
           <li key={c.id} className="flex items-center gap-3 px-4 py-3">

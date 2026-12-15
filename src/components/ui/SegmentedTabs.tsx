@@ -8,7 +8,7 @@ export interface TabOption<T extends string> {
 }
 
 const SIZE = {
-  md: { list: 'rounded-xl bg-slate-200/60 p-1', tab: 'rounded-lg px-3 py-2' },
+  md: { list: 'rounded-2xl bg-slate-200/70 p-1', tab: 'rounded-xl px-3 py-2' },
   sm: { list: 'rounded-lg bg-slate-100 p-1', tab: 'rounded-md px-2 py-1.5' },
 }
 
@@ -35,8 +35,8 @@ export function SegmentedTabs<T extends string>({
           role="tab"
           aria-selected={value === o.value}
           onClick={() => onChange(o.value)}
-          className={`flex-1 text-sm font-medium ${SIZE[size].tab} ${
-            value === o.value ? 'bg-white text-slate-900 shadow-sm' : 'text-slate-600 hover:text-slate-900'
+          className={`flex-1 text-sm font-medium transition ${SIZE[size].tab} ${
+            value === o.value ? 'bg-white text-brand shadow-sm shadow-slate-900/10' : 'text-slate-600 hover:text-slate-900'
           }`}
         >
           {o.label}

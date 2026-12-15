@@ -2,10 +2,69 @@
 
 @theme {
   --color-brand: #1f4e78;
+  --color-brand-dark: #163a5c;
+  /* Latar aplikasi: abu kebiruan lembut agar kartu putih terlihat "mengambang". */
+  --color-canvas: #f2f5f9;
+
+  /* Bentuk: sudut lebih bulat di seluruh aplikasi (rounded-lg/xl/2xl ikut berubah). */
+  --radius-md: 0.625rem;
+  --radius-lg: 0.875rem;
+  --radius-xl: 1.125rem;
+  --radius-2xl: 1.5rem;
+  --radius-3xl: 2rem;
+
+  --shadow-card: 0 1px 2px rgb(15 23 42 / 0.04), 0 2px 8px -2px rgb(15 23 42 / 0.06);
+  --shadow-card-hover: 0 2px 4px rgb(15 23 42 / 0.05), 0 8px 20px -6px rgb(15 23 42 / 0.12);
+  --shadow-sheet: 0 -8px 32px -8px rgb(15 23 42 / 0.25);
+}
+
+/* Permukaan kartu putih standar (dipakai cardClass & daftar). */
+@utility surface {
+  background-color: var(--color-white);
+  border: 1px solid rgb(226 232 240 / 0.8);
+  box-shadow: var(--shadow-card);
+}
+
+/* Kartu yang bisa diklik: sedikit terangkat saat hover/tap. */
+@utility surface-link {
+  transition:
+    box-shadow 150ms,
+    border-color 150ms,
+    transform 150ms;
+  &:hover {
+    border-color: color-mix(in oklab, var(--color-brand) 35%, transparent);
+    box-shadow: var(--shadow-card-hover);
+  }
+  &:active {
+    transform: scale(0.99);
+  }
+}
+
+/* Sembunyikan scrollbar tapi tetap bisa digeser (strip menu / chip horizontal). */
+@utility no-scrollbar {
+  scrollbar-width: none;
+  &::-webkit-scrollbar {
+    display: none;
+  }
 }
 
 html,
 body,
 #root {
   height: 100%;
+}
+
+body {
+  -webkit-font-smoothing: antialiased;
+  -webkit-tap-highlight-color: transparent;
+}
+
+/* Layar sentuh (HP/tablet): tanpa indikator scroll di mana pun. */
+@media (pointer: coarse) {
+  * {
+    scrollbar-width: none;
+  }
+  *::-webkit-scrollbar {
+    display: none;
+  }
 }

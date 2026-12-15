@@ -7,30 +7,37 @@ export function AppLayout() {
   if (!profile) return null
 
   return (
-    <div className="flex h-full flex-col bg-slate-50 text-slate-900">
-      <header className="bg-brand text-white">
+    <div className="flex h-full flex-col bg-canvas text-slate-900">
+      <header className="relative z-10 rounded-b-3xl bg-gradient-to-br from-brand to-brand-dark text-white shadow-lg shadow-brand/20">
         <div className="flex items-center justify-between gap-3 px-4 pt-3">
-          <div className="min-w-0">
+          <div className="flex min-w-0 items-center gap-3">
+            <span aria-hidden className="grid h-9 w-9 shrink-0 place-items-center rounded-xl bg-white/15 text-sm font-bold ring-1 ring-white/20">
+              {profile.store.name.trim().charAt(0).toUpperCase()}
+            </span>
+            <div className="min-w-0">
             <p className="truncate font-semibold">{profile.store.name}</p>
             <p className="truncate text-xs text-white/75">
               {profile.fullName} · {ROLE_LABEL[profile.role]}
             </p>
+            </div>
           </div>
           <button
             type="button"
             onClick={() => void signOut()}
-            className="shrink-0 rounded-lg border border-white/30 px-3 py-1.5 text-sm hover:bg-white/10"
+            className="shrink-0 rounded-full bg-white/10 px-3.5 py-1.5 text-sm ring-1 ring-white/20 transition hover:bg-white/20 active:scale-95"
           >
             Keluar
           </button>
         </div>
-        <nav className="flex gap-1 overflow-x-auto px-3 py-2 text-sm">
+        <nav className="no-scrollbar flex gap-1.5 overflow-x-auto px-3 pt-3 pb-3.5 text-sm">
           {navForRole(profile.role).map((item) => (
             <NavLink
               key={item.path}
               to={item.path}
               className={({ isActive }) =>
-                `rounded-lg px-3 py-1.5 whitespace-nowrap ${isActive ? 'bg-white/20 font-medium' : 'hover:bg-white/10'}`
+                `rounded-full px-3.5 py-1.5 whitespace-nowrap transition ${
+                  isActive ? 'bg-white font-semibold text-brand shadow-sm' : 'text-white/85 hover:bg-white/10 hover:text-white'
+                }`
               }
             >
               {item.label}

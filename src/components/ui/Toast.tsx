@@ -12,7 +12,7 @@ export function Toast({ message, onDone, duration = 2500 }: { message: string | 
   return (
     <div
       role="status"
-      className="fixed inset-x-4 bottom-4 z-20 mx-auto max-w-sm rounded-lg bg-slate-900/90 px-4 py-3 text-center text-sm text-white shadow-lg"
+      className="fixed inset-x-4 bottom-[max(1rem,env(safe-area-inset-bottom))] z-20 mx-auto max-w-sm rounded-2xl bg-slate-900/90 px-4 py-3 text-center text-sm text-white shadow-xl backdrop-blur"
     >
       ✓ {message}
     </div>

@@ -20,7 +20,7 @@ export function ChipTabs<T extends string>({
   className?: string
 }) {
   return (
-    <div className={`flex gap-2 overflow-x-auto pb-1 ${className}`}>
+    <div className={`no-scrollbar -mx-4 flex gap-2 overflow-x-auto px-4 py-0.5 ${className}`}>
       {options.map((o) => {
         const active = value === o.value
         return (
@@ -29,8 +29,10 @@ export function ChipTabs<T extends string>({
             type="button"
             aria-pressed={active}
             onClick={() => onChange(o.value)}
-            className={`shrink-0 rounded-full border px-3 py-1 text-sm ${
-              active ? 'border-brand bg-brand text-white' : 'border-slate-300 bg-white text-slate-700'
+            className={`shrink-0 rounded-full border px-3.5 py-1.5 text-sm font-medium transition active:scale-95 ${
+              active
+                ? 'border-brand bg-brand text-white shadow-sm shadow-brand/30'
+                : 'border-slate-200 bg-white text-slate-600 shadow-sm shadow-slate-900/5 hover:border-slate-300'
             }`}
           >
             {o.label}

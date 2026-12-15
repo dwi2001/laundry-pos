@@ -55,7 +55,7 @@ export function ServicesTab({ canEdit }: { canEdit: boolean }) {
         </EmptyState>
       )}
 
-      <ul className="divide-y divide-slate-200 overflow-hidden rounded-xl border border-slate-200 bg-white">
+      <ul className="divide-y divide-slate-100 surface overflow-hidden rounded-2xl">
         {data?.map((s) => (
           <li key={s.id} className={`flex items-center gap-3 px-4 py-3 ${s.is_active ? '' : 'opacity-50'}`}>
             <span className="w-12 shrink-0 font-mono text-xs text-slate-500">{s.code}</span>
