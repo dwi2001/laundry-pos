@@ -173,3 +173,5 @@ BACKUP_PASSPHRASE='…' scripts/db-restore.sh laundry-pos-YYYYMMDD-HHMMSS.tar.gz
 
 Tanpa argumen ke-2, tujuan restore adalah Supabase lokal. Tujuan non-lokal harus dikonfirmasi dengan mengetik `restore`. Kalau `psql` tidak terpasang, script memakai Docker `postgres:17`.
 Backup manual ke folder `backups/` (di-ignore Git): `SUPABASE_DB_URL='…' BACKUP_PASSPHRASE='…' scripts/db-backup.sh`.
+Dari laptop yang sudah `supabase link`, tidak perlu password DB: `SUPABASE_DB_URL=linked BACKUP_PASSPHRASE="$(cat ~/.config/laundry-pos/backup-passphrase)" scripts/db-backup.sh`.
+Foto di Storage tidak ikut di-backup (sengaja: foto hanya disimpan sementara, lihat *Foto bukti*).

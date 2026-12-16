@@ -4,7 +4,8 @@
 # Pakai:
 #   scripts/db-backup.sh [folder-output]            # default folder: backups/
 # Env:
-#   SUPABASE_DB_URL     connection string DB (kosong = Supabase lokal)
+#   SUPABASE_DB_URL     connection string DB (kosong = Supabase lokal; "linked" = project yang
+#                       di-link lewat `supabase link`, tanpa password DB — praktis untuk backup manual)
 #                       Untuk prod pakai *Session pooler* (port 5432), bukan direct connection:
 #                       runner GitHub tidak punya IPv6, sedangkan direct connection hanya IPv6.
 #   BACKUP_PASSPHRASE   kalau diisi, arsip dienkripsi (gpg AES256). WAJIB di CI karena
@@ -21,8 +22,10 @@ sb=${SUPABASE_BIN:-pnpm exec supabase}
 stamp=$(date -u +%Y%m%d-%H%M%S)
 name="laundry-pos-$stamp"
 
-if [[ -n "${SUPABASE_DB_URL:-}" ]]; then
-  target=(--db-url "$SUPABASE_DB_URL")
+if [[ "${SUPABASE_DB_URL:-}" == "linked" ]]; then
+  target=(--remote)
+elif [[ -n "${SUPABASE_DB_URL:-}" ]]; then
+  target=("--remote=$SUPABASE_DB_URL")
 else
   target=(--local)
 fi
